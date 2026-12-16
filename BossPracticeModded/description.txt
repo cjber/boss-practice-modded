@@ -1,0 +1,1 @@
+Spawn and phase-jump any boss, vanilla or modded, from a searchable in-game menu. Filter loaded bosses by mod, pick a starting phase or health, and leave no loot or world flags behind.
