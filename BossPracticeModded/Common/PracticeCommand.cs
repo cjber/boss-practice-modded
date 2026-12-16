@@ -31,6 +31,7 @@ public class PracticeCommand : ModCommand
 
         var accent = new Color(255, 222, 150);
         BossCatalogSystem system = BossCatalogSystem.Instance;
+        system.EnsureBuilt();
         switch (request.Kind)
         {
             case PracticeRequestKind.Help:

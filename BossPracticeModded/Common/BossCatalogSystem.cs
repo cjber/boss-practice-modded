@@ -26,9 +26,16 @@ public class BossCatalogSystem : ModSystem
     public int ClientActiveWhoAmI { get; set; } = -1;
     public int ClientActiveType { get; set; } = -1;
 
-    public override void PostSetupContent()
+    public override void OnWorldLoad()
     {
-        Build();
+        if (!Built)
+            Build();
+    }
+
+    public void EnsureBuilt()
+    {
+        if (!Built)
+            Build();
     }
 
     public override void Unload()
@@ -65,7 +72,13 @@ public class BossCatalogSystem : ModSystem
         foreach (BossEntry entry in Entries)
             byType[entry.Type] = entry;
         Built = true;
-        Mod.Logger.Info($"Boss Practice Modded catalog built with {Entries.Count} bosses");
+        int modded = 0;
+        foreach (BossEntry entry in Entries)
+        {
+            if (!entry.IsVanilla)
+                modded++;
+        }
+        Mod.Logger.Info($"Boss Practice Modded catalog built with {Entries.Count} bosses ({modded} modded)");
     }
 
     public bool TryGetEntry(int type, out BossEntry entry)

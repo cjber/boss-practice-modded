@@ -67,6 +67,7 @@ public class BossPracticeUI : UIState
 
     public BossPracticeUI()
     {
+        catalog.EnsureBuilt();
         sourceOptions = BossCatalog.SourceOptions(catalog.Entries);
         Build();
         RebuildList();
@@ -124,6 +125,17 @@ public class BossPracticeUI : UIState
         };
         root.Append(left);
 
+        var searchBackdrop = new UIPanel
+        {
+            Width = new StyleDimension(0f, 1f),
+            Height = new StyleDimension(34f, 0f),
+            Left = new StyleDimension(0f, 0f),
+            Top = new StyleDimension(0f, 0f),
+            BackgroundColor = new Color(12, 18, 36) * 0.95f,
+            BorderColor = new Color(72, 100, 154),
+        };
+        left.Append(searchBackdrop);
+
         search = new UISearchBar(Language.GetText("Mods.BossPracticeModded.UI.SearchPlaceholder"), 0.75f)
         {
             Width = new StyleDimension(0f, 1f),
@@ -131,6 +143,7 @@ public class BossPracticeUI : UIState
             Left = new StyleDimension(0f, 0f),
             Top = new StyleDimension(0f, 0f),
         };
+        search.SetContents("", forced: true);
         search.OnLeftClick += (_, _) =>
         {
             if (!search.IsWritingText)
@@ -546,6 +559,13 @@ public class BossPracticeUI : UIState
         string message = PracticeService.Clear();
         SetStatus(message);
         RefreshActiveTexts();
+    }
+
+    public override void LeftClick(UIMouseEvent evt)
+    {
+        if (search != null && search.IsWritingText && !search.ContainsPoint(evt.MousePosition))
+            search.ToggleTakingText();
+        base.LeftClick(evt);
     }
 
     public override void Update(GameTime gameTime)
