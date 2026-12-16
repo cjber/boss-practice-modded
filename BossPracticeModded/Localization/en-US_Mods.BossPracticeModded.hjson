@@ -2,15 +2,15 @@ Keybinds.OpenMenu.DisplayName: Open Boss Practice
 
 UI: {
 	Title: Boss Practice
-	Subtitle: Spawn any loaded boss, vanilla or modded, and pick the phase it starts in.
+	Subtitle: Spawn any loaded boss, vanilla or modded, and choose the phase it starts in.
 	SearchPlaceholder: Search bosses or mods
 	FilterAll: All bosses
 	FilterVanilla: Vanilla
 	FilterMod: Mod: {0}
 	Count: "{0} of {1} bosses"
 	Empty: No bosses match your search.
-	SelectHint: Pick a boss to spawn it at the phase you choose.
-	SelectHintDetail: Bosses from every loaded mod appear here automatically.
+	SelectHint: Pick a boss to spawn at the phase you choose.
+	SelectHintDetail: Bosses from every enabled mod show up here automatically.
 	SourceVanilla: Source: Terraria (vanilla)
 	SourceMod: Source: {0}
 	StartPhase: Start phase
@@ -22,19 +22,16 @@ UI: {
 	PercentBelow: <{0}%
 	PhaseButton: "{0} {1}"
 	PhaseFullInfo: Phase 1 starts the boss at full health.
-	PhaseBelowInfo: "{0} starts just under {1}% health so the boss enters it immediately."
+	PhaseBelowInfo: "{0} starts the boss just under {1}% health so it enters that phase straight away."
 	Spawn: Spawn boss
 	ActiveTitle: Active practice boss
 	NoActiveBoss: No practice boss active.
 	ActiveHealth: Health {0} / {1} ({2}%)
 	JumpLabel: Jump active boss to phase
 	Despawn: Despawn
-	SpawnedStatus: Spawned {0} at {1}% health.
 	SpawnRequested: Asked the server to spawn {0}.
 	JumpRequested: Asked the server to jump the active boss.
 	ClearRequested: Asked the server to despawn the practice boss.
-	JumpedStatus: Jumped {0} to {1}% health.
-	ClearStatus: Practice boss despawned.
 	NoActiveStatus: There is no active practice boss.
 }
 
