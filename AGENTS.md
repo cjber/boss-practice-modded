@@ -1,28 +1,28 @@
 # AGENTS.md
 
-tModLoader (Terraria) mod that opens a searchable in-game menu for spawning any loaded boss,
-vanilla or modded, at a chosen starting phase or health. Mod sources live in `BossPracticeModded/`;
-the Terraria-free catalog, phase, health and command logic in
-`BossPracticeModded/Common/BossCatalog.cs` has no tModLoader types so `tests/` runs without it.
+tModLoader (Terraria) mod that opens a searchable in-game menu for spawning any loaded boss, vanilla or modded, at a chosen starting phase or health. Mod sources live in `BossPracticeModded/`; the Terraria-free catalog, phase, health and command logic in `BossPracticeModded/Common/BossCatalog.cs` has no tModLoader types so `tests/` runs without it.
 
 ## Commands
 
-- Setup: .NET 8 SDK; tModLoader installed through Steam for the mod build (`TML_DIR` overrides its path).
-- Gate: `scripts/gate.sh` (whitespace format check, `dotnet run --project tests`, mod build and package to `dist/boss-practice-modded.tmod`).
+- Setup: .NET 8 SDK and tModLoader 1.4.4 (`TML_DIR` overrides the Steam path).
+- Gate: `scripts/gate.sh` (whitespace format check, `dotnet run --project tests`, mod build into `.tml-save/`, package to `dist/boss-practice-modded.tmod`). Fails when tModLoader is missing.
 - Tests only: `dotnet run --project tests`.
-- Release: none yet; the packaged mod is `dist/boss-practice-modded.tmod`.
+- Load smoke: `scripts/smoke.sh` after the gate (headless server on a small world, running the `BOSS_PRACTICE_TEST=1` checks in `BossPracticeTestSystem`).
+- Release: push a signed `vX.Y.Z` tag on `main` matching `BossPracticeModded/build.txt`; `release.yml` builds with the pinned tModLoader and attaches the `.tmod` and CHANGELOG notes to the GitHub release. Publish to the Steam Workshop from tModLoader's Mod Sources menu.
 
 ## Conventions
 
 - Keep Terraria-free logic in `BossPracticeModded/Common/BossCatalog.cs` and test it in `tests/Program.cs`.
 - User-facing text lives in `BossPracticeModded/Localization/*.hjson`.
 - The mod build writes to the repo-local `.tml-save/`, never to your own tModLoader data.
-- Practice spawns are tracked server-side so they leave no loot and set no boss flags.
+- Practice spawns are tracked server-side so they leave no loot and set no boss flags; `PracticeGlobalNpc.PreKill` returns false for them.
 
 ## Standards
 
 - `repo-standards`
+- `game-mod`
+- `terraria-mod`
 
 ## Waivers
 
-- RS-14: no tagged releases yet; the mod ships through the tModLoader Mod Browser.
+None.

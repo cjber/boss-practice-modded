@@ -13,7 +13,9 @@ jobs:
   test:
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 20
+    env:
+      DOTNET_CLI_HOME: ${{ github.workspace }}/.dotnet-home
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -21,10 +23,44 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: 8.0.x
-      - name: Format check
-        run: dotnet format whitespace . --folder --verify-no-changes
-      - name: Tests
-        run: dotnet run --project tests
+      - name: Read pinned tModLoader version
+        id: tml
+        run: |
+          source scripts/tml-version.txt
+          echo "version=$tml_version" >> "$GITHUB_OUTPUT"
+          echo "sha256=$tml_sha256" >> "$GITHUB_OUTPUT"
+      - name: Cache tModLoader
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/tModLoader.zip
+          key: tModLoader-${{ steps.tml.outputs.version }}
+      - name: Install pinned tModLoader
+        env:
+          TML_VERSION: ${{ steps.tml.outputs.version }}
+          TML_SHA256: ${{ steps.tml.outputs.sha256 }}
+        run: |
+          zip="$RUNNER_TEMP/tModLoader.zip"
+          if [[ ! -f "$zip" ]]; then
+            curl --fail --silent --show-error --location --output "$zip" \
+              "https://github.com/tModLoader/tModLoader/releases/download/v${TML_VERSION}/tModLoader.zip"
+          fi
+          echo "$TML_SHA256  $zip" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/tml"
+          unzip -q -o "$zip" -d "$RUNNER_TEMP/tml"
+      - name: Gate
+        env:
+          TML_DIR: ${{ runner.temp }}/tml
+        run: scripts/gate.sh
+      - name: Server load smoke
+        env:
+          TML_DIR: ${{ runner.temp }}/tml
+        run: scripts/smoke.sh
+      - name: Upload mod
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: boss-practice-modded
+          path: dist/*.tmod
+          if-no-files-found: error
 
   workflows:
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
