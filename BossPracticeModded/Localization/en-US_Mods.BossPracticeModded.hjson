@@ -1,0 +1,70 @@
+Keybinds.OpenMenu.DisplayName: Open Boss Practice
+
+UI: {
+	Title: Boss Practice
+	Subtitle: Spawn any loaded boss, vanilla or modded, and pick the phase it starts in.
+	SearchPlaceholder: Search bosses or mods
+	FilterAll: All bosses
+	FilterVanilla: Vanilla
+	FilterMod: Mod: {0}
+	Count: "{0} of {1} bosses"
+	Empty: No bosses match your search.
+	SelectHint: Pick a boss to spawn it at the phase you choose.
+	SelectHintDetail: Bosses from every loaded mod appear here automatically.
+	SourceVanilla: Source: Terraria (vanilla)
+	SourceMod: Source: {0}
+	StartPhase: Start phase
+	Phase1: Phase 1
+	Phase2: Phase 2
+	Phase3: Phase 3
+	Final: Final
+	PercentFull: "{0}%"
+	PercentBelow: <{0}%
+	PhaseButton: "{0} {1}"
+	PhaseFullInfo: Phase 1 starts the boss at full health.
+	PhaseBelowInfo: "{0} starts just under {1}% health so the boss enters it immediately."
+	Spawn: Spawn boss
+	ActiveTitle: Active practice boss
+	NoActiveBoss: No practice boss active.
+	ActiveHealth: Health {0} / {1} ({2}%)
+	JumpLabel: Jump active boss to phase
+	Despawn: Despawn
+	SpawnedStatus: Spawned {0} at {1}% health.
+	SpawnRequested: Asked the server to spawn {0}.
+	JumpRequested: Asked the server to jump the active boss.
+	ClearRequested: Asked the server to despawn the practice boss.
+	JumpedStatus: Jumped {0} to {1}% health.
+	ClearStatus: Practice boss despawned.
+	NoActiveStatus: There is no active practice boss.
+}
+
+Messages: {
+	NoPlayer: Join a world before practicing a boss.
+	UnknownBoss: That boss is not in the loaded boss list.
+	PlayerDead: You cannot spawn a practice boss while dead.
+	SpawnFailed: Could not spawn {0}; no free NPC slot.
+	Spawned: Spawned {0} at {1}% health.
+	Jumped: Jumped {0} to {1}% health.
+	Cleared: Practice boss despawned.
+}
+
+Command: {
+	Usage: /practice list [mod] | /practice <boss> [health%] [phase <1-4>] | /practice phase <1-4> | /practice clear
+	Description: Spawn a vanilla or modded boss at a chosen phase or health, jump its phase, or despawn it.
+	AllSources: all loaded bosses
+	ListHeader: Bosses matching '{0}' ({1}):
+	ListNone: No bosses match '{0}'.
+	ListEntryMod: "{0} ({1})"
+	ListMore: ... and {0} more.
+	LookupNotFound: No boss matches '{0}'. Try /practice list.
+	LookupAmbiguous: "'{0}' matches several bosses: {1}."
+
+	Errors: {
+		ClearArgs: clear takes no arguments.
+		PhaseUsage: Use /practice phase <1-4>.
+		PhaseRange: Phase must be 1 to 4.
+		BothPercentAndPhase: Use either a health percent or a phase, not both.
+		PercentRange: Health percent must be 1 to 100.
+		BossMissing: Enter a boss name. See /practice help.
+	}
+}
