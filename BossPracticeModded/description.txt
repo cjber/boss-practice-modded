@@ -1,1 +1,1 @@
-Spawn any loaded boss, vanilla or modded, at a chosen starting phase or health from a searchable in-game menu. Practice bosses leave no loot, run no modded OnKill hooks and set no world flags.
+Spawn any loaded boss, vanilla or modded, at a chosen starting phase or health from a searchable in-game menu. Optional settings respawn the same boss after each attempt and clear other enemies. Practice bosses leave no loot, run no modded OnKill hooks and set no world flags.

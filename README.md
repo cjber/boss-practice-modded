@@ -27,6 +27,7 @@ For multiplayer, enable the mod on the server and on every client.
 3. Pick a boss from the list. Use the search box or the arrow buttons above the list to filter by mod.
 4. Choose a starting phase and click Spawn boss. The active boss panel shows live health, phase-jump buttons and Despawn.
 5. To jump a boss to a later phase, click a jump button: Phase 2 moves it under 50% health, Phase 3 under 25%, Final under 10%, and Phase 1 returns it to full health.
+6. Open Settings > Mod Configs > Boss Practice Modded to enable respawning the same boss after an attempt and to clear other hostile enemies between attempts.
 
 ![Boss Practice menu after jumping Clockwork Warden to 9% health](docs/screenshots/phase-jump.png)
 
@@ -60,13 +61,16 @@ Searching for "gear" after filtering to a test mod leaves Gear Golem, spawned at
 | Spawn any boss | Spawns the selected boss at the first clear spot above you; spawning another replaces the active practice boss. |
 | Phase selection | Choose Phase 1 (100%), Phase 2 (under 50%), Phase 3 (under 25%) or Final (under 10%) before spawning. |
 | Phase jumps | Move the active boss's health to any phase threshold while you fight it. |
+| Auto respawn | Optionally clear the boss when you die and restart the same boss at the same phase after a configurable delay. The active boss panel shows the pending attempt. |
+| Clear other enemies | Optionally remove hostile enemies when spawning or despawning a practice boss, keeping town NPCs, critters and target dummies. |
 | `/practice` commands | List, spawn at a percent or phase, jump the active boss, or despawn from chat. |
 | Clean practice | Practice bosses drop no loot, run no modded `OnKill` hooks, and set no boss-defeat world flags. |
 
 ## Compatibility and limits
 
-- Works with tModLoader for Terraria 1.4.4. Modded bosses appear automatically when their mod is enabled and their NPC sets `NPC.boss = true` or `NPCID.Sets.ShouldBeCountedAsBoss`.
-- Practice bosses are tracked server-side; modded `OnKill` hooks are skipped so practice does not count toward a mod's own boss progression. The menu sends requests to the server in multiplayer and syncs the active boss, but multiplayer was not tested with a second client.
+- Works with tModLoader for Terraria 1.4.4. Modded bosses from Calamity, Thorium and other mods appear automatically when their mod is enabled and their NPC sets `NPC.boss = true` or `NPCID.Sets.ShouldBeCountedAsBoss`.
+- Practice bosses are tracked server-side; modded `OnKill` hooks are skipped so practice does not count toward a mod's own boss progression. Modded bosses spawn with their target player already set, so AI that reads the target on spawn works from the first tick.
+- Practice settings are server-side: the server's values apply to every player. The menu sends requests to the server in multiplayer and syncs the active boss, pending respawn and its preset, but multiplayer was not tested with a second client.
 - Screenshots come from a headless tModLoader run with an isolated save and a scratch test mod containing two bosses (Clockwork Warden and Gear Golem). The test mod is not shipped with Boss Practice Modded.
 
 ## Development
