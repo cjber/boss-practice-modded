@@ -5,6 +5,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-17
+
 ### Added
 
 - Auto respawn option in Mod Configs: restart the same boss at the same phase after you or the boss die, with a configurable delay. The active boss panel shows the pending attempt and its starting health.
