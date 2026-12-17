@@ -15,6 +15,7 @@ public enum PracticeMessage : byte
     JumpRequest = 2,
     StateSync = 3,
     Notice = 4,
+    AttemptResult = 5,
 }
 
 /// <summary>Small request/state packets for multiplayer clients; singleplayer calls the service directly.</summary>
@@ -77,6 +78,29 @@ public static class PracticeNet
         packet.Send(toClient);
     }
 
+    /// <summary>
+    /// Hands a finished attempt to the player who started it: over the network to their client, or
+    /// straight to their records when this process is that player's game.
+    /// </summary>
+    public static void ReportAttempt(int target, AttemptReport report)
+    {
+        if (target < 0 || target >= Main.maxPlayers)
+            return;
+        Mod? mod = BossPracticeModded.Instance;
+        if (Main.netMode == NetmodeID.Server && Netplay.Clients[target].IsConnected() && mod != null)
+        {
+            ModPacket packet = mod.GetPacket();
+            packet.Write((byte)PracticeMessage.AttemptResult);
+            packet.Write(report.BossKey);
+            packet.Write(report.StartKey);
+            packet.Write(report.Ticks);
+            packet.Write((byte)report.Result);
+            packet.Send(target);
+            return;
+        }
+        Main.player[target].GetModPlayer<BossPracticePlayer>().ReceiveAttempt(report);
+    }
+
     public static void NotifyAll(string message, Color color)
     {
         if (Main.netMode == NetmodeID.Server)
@@ -117,6 +141,15 @@ public static class PracticeNet
             case PracticeMessage.StateSync when Main.netMode == NetmodeID.MultiplayerClient:
                 {
                     BossCatalogSystem.Instance.ReadState(reader);
+                    break;
+                }
+            case PracticeMessage.AttemptResult when Main.netMode == NetmodeID.MultiplayerClient:
+                {
+                    string bossKey = reader.ReadString();
+                    int startKey = reader.ReadInt32();
+                    int ticks = reader.ReadInt32();
+                    var result = (AttemptResult)reader.ReadByte();
+                    Main.LocalPlayer.GetModPlayer<BossPracticePlayer>().ReceiveAttempt(new AttemptReport(bossKey, startKey, ticks, result));
                     break;
                 }
             case PracticeMessage.Notice when Main.netMode == NetmodeID.MultiplayerClient:

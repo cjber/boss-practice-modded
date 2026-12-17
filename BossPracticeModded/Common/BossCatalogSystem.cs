@@ -1,8 +1,10 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.IO;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
+using Terraria.Localization;
 using Terraria.ModLoader;
 
 namespace BossPracticeModded.Common;
@@ -24,6 +26,10 @@ public class BossCatalogSystem : ModSystem
     public int ActiveType { get; set; } = -1;
     public int TargetWhoAmI { get; set; } = -1;
     public PracticeSession Session { get; } = new();
+    public PracticeAttempt Attempt { get; } = new();
+
+    /// <summary>Set when a counted part of the fight dies, so the fight ends as cleared rather than left.</summary>
+    public bool KillSeen { get; private set; }
 
     // Client mirror, kept in sync by StateSync packets and world data.
     public int ClientActiveWhoAmI { get; set; } = -1;
@@ -32,6 +38,10 @@ public class BossCatalogSystem : ModSystem
     public int ClientLastType { get; set; } = -1;
     public int ClientLastPercent { get; set; } = 100;
     public bool ClientLastPhaseMode { get; set; }
+    public bool ClientAttemptRunning { get; set; }
+    public int ClientAttemptTicks { get; set; }
+    public int ClientAttemptStartKey { get; set; }
+    private uint clientAttemptSyncedAt;
 
     public override void OnWorldLoad()
     {
@@ -60,15 +70,23 @@ public class BossCatalogSystem : ModSystem
         {
             if (!ContentSamples.NpcsByNetId.TryGetValue(type, out NPC? sample) || sample == null)
                 continue;
-            if (!sample.boss && !NPCID.Sets.ShouldBeCountedAsBoss[type])
+            bool vanilla = type < NPCID.Count;
+            if (vanilla && EncounterRules.IsPart(type))
+                continue;
+            bool extra = vanilla && EncounterRules.ExtraBosses.Contains(type);
+            if (!extra && !sample.boss && !NPCID.Sets.ShouldBeCountedAsBoss[type])
                 continue;
             ModNPC? modNpc = NPCLoader.GetNPC(type);
             string name = Lang.GetNPCNameValue(type);
+            string? nameKey = vanilla ? EncounterRules.Get(type).NameKey : null;
+            if (nameKey != null)
+                name = Language.GetTextValue("Mods.BossPracticeModded.Bosses." + nameKey);
             if (string.IsNullOrWhiteSpace(name))
                 name = "NPC " + type;
             string sourceId = modNpc?.Mod.Name ?? BossCatalog.VanillaSourceId;
             string sourceDisplay = modNpc?.Mod.DisplayNameClean ?? "Terraria";
-            entries.Add(new BossEntry(type, name, sourceId, sourceDisplay));
+            string key = modNpc != null ? modNpc.FullName : "Terraria/" + NPCID.Search.GetName(type);
+            entries.Add(new BossEntry(type, name, sourceId, sourceDisplay, key));
         }
 
         Entries = BossCatalog.Sort(entries);
@@ -85,6 +103,12 @@ public class BossCatalogSystem : ModSystem
         Mod.Logger.Info($"Boss Practice Modded catalog built with {Entries.Count} bosses ({modded} modded)");
     }
 
+    public bool TryGetEntryByKey(string key, out BossEntry entry)
+    {
+        entry = Entries.Find(e => e.Key == key)!;
+        return entry != null;
+    }
+
     public bool TryGetEntry(int type, out BossEntry entry)
     {
         if (byType.TryGetValue(type, out BossEntry? found))
@@ -99,26 +123,104 @@ public class BossCatalogSystem : ModSystem
     public int CurrentActiveWhoAmI => Main.netMode == NetmodeID.MultiplayerClient ? ClientActiveWhoAmI : ActiveWhoAmI;
     public int CurrentActiveType => Main.netMode == NetmodeID.MultiplayerClient ? ClientActiveType : ActiveType;
 
+    public bool AttemptRunning => Main.netMode == NetmodeID.MultiplayerClient ? ClientAttemptRunning : Attempt.Running;
+    public int AttemptStartKey => Main.netMode == NetmodeID.MultiplayerClient ? ClientAttemptStartKey : Attempt.StartKey;
+
+    /// <summary>Fight time in ticks; clients count forward from the last sync so the clock moves between packets.</summary>
+    public int AttemptTicks
+    {
+        get
+        {
+            if (Main.netMode != NetmodeID.MultiplayerClient)
+                return Attempt.Ticks;
+            if (!ClientAttemptRunning)
+                return ClientAttemptTicks;
+            return ClientAttemptTicks + (int)(Main.GameUpdateCount - clientAttemptSyncedAt);
+        }
+    }
+
+    /// <summary>
+    /// Whether an NPC belongs to the active fight. The server knows exactly (practice spawns and
+    /// everything they spawn are tagged); clients only know which NPC types the encounter lists.
+    /// </summary>
+    public bool IsMember(NPC npc, bool requireActive = true)
+    {
+        int type = CurrentActiveType;
+        if ((requireActive && !npc.active) || type < 0 || !TryGetEntry(type, out BossEntry entry))
+            return false;
+        if (Main.netMode == NetmodeID.MultiplayerClient)
+            return entry.Rule.Includes(type, npc.type);
+        if (!npc.TryGetGlobalNPC(out PracticeGlobalNpc tag) || !tag.Practice)
+            return false;
+        return tag.Root || npc.boss || NPCID.Sets.ShouldBeCountedAsBoss[npc.type] || entry.Rule.Includes(type, npc.type);
+    }
+
+    /// <summary>A part with its own health pool: segments that mirror a shared pool are left out.</summary>
+    public static bool OwnsLife(NPC npc) => npc.realLife < 0 || npc.realLife == npc.whoAmI;
+
     public bool TryGetActive(out NPC npc, out BossEntry entry)
     {
         npc = null!;
         entry = null!;
-        int whoAmI = CurrentActiveWhoAmI;
         int type = CurrentActiveType;
-        if (whoAmI < 0 || whoAmI >= Main.maxNPCs || type < 0)
+        if (CurrentActiveWhoAmI < 0 || !byType.TryGetValue(type, out BossEntry? found))
             return false;
-        NPC candidate = Main.npc[whoAmI];
-        if (!candidate.active || candidate.type != type || candidate.life <= 0)
+        NPC? primary = null;
+        foreach (NPC candidate in Main.npc)
+        {
+            if (candidate.life <= 0 || !IsMember(candidate))
+                continue;
+            if (candidate.whoAmI == CurrentActiveWhoAmI && candidate.type == type)
+            {
+                primary = candidate;
+                break;
+            }
+            primary ??= candidate;
+        }
+        if (primary == null)
             return false;
-        if (!byType.TryGetValue(type, out BossEntry? found))
-            return false;
-        npc = candidate;
+        npc = primary;
         entry = found;
         return true;
     }
 
-    public bool IsPracticeBoss(NPC npc)
-        => ActiveWhoAmI >= 0 && npc.whoAmI == ActiveWhoAmI && npc.type == ActiveType;
+    /// <summary>Health of everything with its own pool, so both Twins and every Moon Lord part count.</summary>
+    public bool TryGetEncounterHealth(out long life, out long lifeMax)
+    {
+        life = 0;
+        lifeMax = 0;
+        if (CurrentActiveWhoAmI < 0)
+            return false;
+        foreach (NPC npc in Main.npc)
+        {
+            if (npc.life <= 0 || !IsMember(npc) || !OwnsLife(npc))
+                continue;
+            life += npc.life;
+            lifeMax += npc.lifeMax;
+        }
+        return lifeMax > 0;
+    }
+
+    /// <summary>A killed counted part: the fight then ends as cleared once nothing counted is left.</summary>
+    public void NoteKilled(NPC npc)
+    {
+        if (IsMember(npc, requireActive: false))
+            KillSeen = true;
+    }
+
+    public void BeginAttempt(BossEntry entry, int percent, bool phaseMode)
+    {
+        Attempt.Start(entry.Key, BossCatalog.PhaseNumber(percent, phaseMode));
+        KillSeen = false;
+    }
+
+    /// <summary>Stops the clock and hands the result to the player who started the fight.</summary>
+    public void EndAttempt(AttemptResult result)
+    {
+        AttemptReport? report = Attempt.Finish(result);
+        if (report != null)
+            PracticeNet.ReportAttempt(TargetWhoAmI, report);
+    }
 
     public bool TryGetTargetPlayer(out Player player)
     {
@@ -169,23 +271,51 @@ public class BossCatalogSystem : ModSystem
 
         if (ActiveWhoAmI >= 0)
         {
-            bool gone = ActiveWhoAmI >= Main.maxNPCs
-                || !Main.npc[ActiveWhoAmI].active
-                || Main.npc[ActiveWhoAmI].life <= 0
-                || Main.npc[ActiveWhoAmI].type != ActiveType;
-            bool targetDead = autoRespawn && !TryGetTargetPlayer(out _);
-            if (gone || targetDead)
+            Attempt.Tick();
+            bool alive = false;
+            foreach (NPC npc in Main.npc)
             {
-                if (gone)
+                if (npc.life > 0 && IsMember(npc))
                 {
-                    ActiveWhoAmI = -1;
-                    ActiveType = -1;
+                    alive = true;
+                    break;
                 }
-                else
+            }
+            bool targetConnected = IsTargetConnected();
+            bool targetDead = targetConnected && Main.player[TargetWhoAmI].dead;
+            bool broadcast = false;
+
+            if (!alive)
+            {
+                EndAttempt(KillSeen ? AttemptResult.Cleared : AttemptResult.Left);
+                PracticeService.ClearMembers();
+                ActiveWhoAmI = -1;
+                ActiveType = -1;
+                broadcast = true;
+            }
+            else if (!targetConnected)
+            {
+                PracticeService.ClearActive();
+                broadcast = true;
+            }
+            else if (targetDead)
+            {
+                if (Attempt.Running)
+                {
+                    EndAttempt(AttemptResult.Died);
+                    broadcast = true;
+                }
+                if (autoRespawn)
                 {
                     PracticeService.ClearActive();
+                    broadcast = true;
                 }
-                if (!autoRespawn || config == null || !Session.RequestRespawn(BossCatalog.RespawnTicks(config.RespawnDelaySeconds)))
+            }
+
+            if (broadcast)
+            {
+                if (ActiveWhoAmI < 0
+                    && (!autoRespawn || config == null || !Session.RequestRespawn(BossCatalog.RespawnTicks(config.RespawnDelaySeconds))))
                     TargetWhoAmI = -1;
                 PracticeNet.BroadcastState();
             }
@@ -242,6 +372,9 @@ public class BossCatalogSystem : ModSystem
             writer.Write(Session.Last.Percent);
             writer.Write(Session.Last.PhaseMode);
         }
+        writer.Write(Attempt.Running);
+        writer.Write(Attempt.Ticks);
+        writer.Write(Attempt.StartKey);
     }
 
     public void ReadState(BinaryReader reader)
@@ -252,6 +385,10 @@ public class BossCatalogSystem : ModSystem
         ClientLastType = reader.ReadInt32();
         ClientLastPercent = reader.ReadInt32();
         ClientLastPhaseMode = reader.ReadBoolean();
+        ClientAttemptRunning = reader.ReadBoolean();
+        ClientAttemptTicks = reader.ReadInt32();
+        ClientAttemptStartKey = reader.ReadInt32();
+        clientAttemptSyncedAt = Main.GameUpdateCount;
     }
 
     public override void NetSend(BinaryWriter writer) => WriteState(writer);
@@ -268,11 +405,16 @@ public class BossCatalogSystem : ModSystem
         ActiveType = -1;
         TargetWhoAmI = -1;
         Session.Reset();
+        Attempt.Reset();
+        KillSeen = false;
         ClientActiveWhoAmI = -1;
         ClientActiveType = -1;
         ClientWaiting = false;
         ClientLastType = -1;
         ClientLastPercent = 100;
         ClientLastPhaseMode = false;
+        ClientAttemptRunning = false;
+        ClientAttemptTicks = 0;
+        ClientAttemptStartKey = 0;
     }
 }

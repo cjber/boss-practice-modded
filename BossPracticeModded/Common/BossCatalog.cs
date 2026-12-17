@@ -5,21 +5,28 @@ using System.Linq;
 
 namespace BossPracticeModded.Common;
 
-/// <summary>One spawnable boss in the loaded content, with the mod it comes from.</summary>
+/// <summary>One spawnable encounter in the loaded content, with the mod it comes from.</summary>
 public sealed class BossEntry
 {
     public int Type { get; }
     public string Name { get; }
     public string SourceId { get; }
     public string SourceDisplay { get; }
+
+    /// <summary>Stable id used to save records; survives load order changes and renumbered NPC types.</summary>
+    public string Key { get; }
+
+    public EncounterRule Rule { get; }
     public bool IsVanilla => SourceId == BossCatalog.VanillaSourceId;
 
-    public BossEntry(int type, string name, string sourceId, string sourceDisplay)
+    public BossEntry(int type, string name, string sourceId, string sourceDisplay, string? key = null)
     {
         Type = type;
         Name = name ?? "";
         SourceId = string.IsNullOrEmpty(sourceId) ? BossCatalog.VanillaSourceId : sourceId;
         SourceDisplay = string.IsNullOrEmpty(sourceDisplay) ? SourceId : sourceDisplay;
+        Key = string.IsNullOrEmpty(key) ? SourceId + "/" + type : key;
+        Rule = IsVanilla ? EncounterRules.Get(type) : EncounterRule.Default;
     }
 }
 
@@ -52,6 +59,61 @@ public sealed class BossLookupResult
     public BossLookupError Error { get; init; }
     public List<BossEntry> Matches { get; init; } = new();
     public bool Found => Entry != null;
+}
+
+public enum SpawnRequirement
+{
+    None,
+    Underworld,
+}
+
+/// <summary>How one encounter differs from "spawn one NPC at the player".</summary>
+public sealed class EncounterRule
+{
+    public static readonly EncounterRule Default = new();
+
+    /// <summary>Localisation key under Bosses for a player-facing name that differs from the NPC name.</summary>
+    public string? NameKey { get; init; }
+
+    /// <summary>NPC types spawned alongside the entry's own type (the second Twin).</summary>
+    public IReadOnlyList<int> Companions { get; init; } = Array.Empty<int>();
+
+    /// <summary>NPC types that belong to the fight and keep it going while any of them is alive.</summary>
+    public IReadOnlyList<int> Family { get; init; } = Array.Empty<int>();
+
+    /// <summary>False when starting at a chosen phase is meaningless for the encounter.</summary>
+    public bool Phases { get; init; } = true;
+
+    public SpawnRequirement Requirement { get; init; }
+
+    public bool Includes(int entryType, int npcType)
+        => npcType == entryType || Companions.Contains(npcType) || Family.Contains(npcType);
+}
+
+/// <summary>
+/// Vanilla encounters that are more than one NPC. Mods built on the same NPC parts are covered at
+/// run time instead: any NPC spawned by a practice NPC belongs to the practice encounter.
+/// </summary>
+public static class EncounterRules
+{
+    private static readonly Dictionary<int, EncounterRule> Rules = new()
+    {
+        [13] = new EncounterRule { Family = new[] { 13, 14, 15 }, Phases = false },
+        [113] = new EncounterRule { Requirement = SpawnRequirement.Underworld },
+        [125] = new EncounterRule { NameKey = "TheTwins", Companions = new[] { 126 } },
+        [134] = new EncounterRule { Family = new[] { 134, 135, 136 } },
+        [398] = new EncounterRule { NameKey = "MoonLord", Family = new[] { 396, 397, 398 } },
+    };
+
+    /// <summary>Segments and limbs that tModLoader flags as bosses but that are not an encounter of their own.</summary>
+    private static readonly HashSet<int> Parts = new() { 14, 15, 126, 135, 136, 396, 397 };
+
+    /// <summary>Event bosses that vanilla does not flag as bosses: Mourning Wood, Pumpking, Everscream, Ice Queen, Santa-NK1, Betsy.</summary>
+    public static readonly IReadOnlyList<int> ExtraBosses = new[] { 325, 327, 344, 345, 346, 551 };
+
+    public static bool IsPart(int type) => Parts.Contains(type);
+
+    public static EncounterRule Get(int type) => Rules.TryGetValue(type, out EncounterRule? rule) ? rule : EncounterRule.Default;
 }
 
 public sealed class PracticeSpawnSpec
@@ -131,6 +193,8 @@ public enum PracticeRequestKind
     Clear,
     Spawn,
     JumpPhase,
+    Records,
+    ResetRecords,
 }
 
 public sealed class PracticeRequest
@@ -153,6 +217,26 @@ public static class BossCatalog
     public const int MinRespawnDelaySeconds = 0;
     public const int MaxRespawnDelaySeconds = 10;
     public const int TicksPerSecond = 60;
+
+    /// <summary>The phase preset a start belongs to (1 to 4), or 0 for a custom health percent.</summary>
+    public static int PhaseNumber(int percent, bool phaseMode)
+    {
+        percent = ClampPercent(percent);
+        if (percent >= MaxPercent)
+            return 1;
+        if (!phaseMode)
+            return 0;
+        foreach (PhasePreset preset in PhasePresets)
+        {
+            if (preset.Percent == percent)
+                return preset.Number;
+        }
+        return 0;
+    }
+
+    /// <summary>Whether a spawn site meets the encounter's requirement; tiles are measured from the top of the world.</summary>
+    public static bool SiteAllowed(SpawnRequirement requirement, int playerTileY, int underworldTopTile)
+        => requirement != SpawnRequirement.Underworld || playerTileY >= underworldTopTile;
 
     public static int ClampPercent(int percent) => Math.Clamp(percent, MinPercent, MaxPercent);
 
@@ -290,6 +374,13 @@ public static class PracticeCommandParser
                 {
                     Kind = PracticeRequestKind.List,
                     SourceQuery = args.Count > 1 ? string.Join(" ", args.Skip(1)).Trim() : null,
+                };
+            case "records":
+            case "resetrecords":
+                return new PracticeRequest
+                {
+                    Kind = first == "records" ? PracticeRequestKind.Records : PracticeRequestKind.ResetRecords,
+                    BossQuery = args.Count > 1 ? string.Join(" ", args.Skip(1)).Trim() : null,
                 };
             case "clear":
                 if (args.Count != 1)
