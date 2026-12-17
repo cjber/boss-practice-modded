@@ -1,88 +1,86 @@
 # Boss Practice Modded
 
-A tModLoader mod for Terraria that spawns any loaded boss, vanilla or modded, at the phase or health you choose. Press P to open a searchable menu, pick a boss and a starting phase, then jump it to another phase while you fight.
+Practise any Terraria boss from the phase you keep dying at. Press P, pick a boss, choose a starting phase or health, and fight it as many times as you like. Your attempts and best times are saved.
 
 [![CI](https://github.com/cjber/boss-practice-modded/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/boss-practice-modded/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/cjber/boss-practice-modded)](https://github.com/cjber/boss-practice-modded/releases)
 
-![Boss Practice menu filtered to two bosses from a test mod, with Clockwork Warden selected at Phase 2 and spawned at 49% health](docs/screenshots/menu.png)
+![Boss Practice menu with Eye of Cthulhu selected and the Phase 2 preset chosen](docs/screenshots/menu.png)
 
-The Boss Practice menu with the filter set to a test mod. Clockwork Warden is selected at Phase 2, and the active boss panel shows 49% health.
+The menu lists every loaded boss. Eye of Cthulhu is selected, with its phase presets and best times on the right.
 
 ## Install
 
-Requires tModLoader for Terraria 1.4.4 and the .NET 8 SDK to build from source.
+Requires tModLoader for Terraria 1.4.4. Enable Boss Practice Modded in Workshop > Manage Mods. For multiplayer, enable it on the server and on every client.
 
-1. Clone this repository.
-2. If tModLoader is not in the default Steam folder, set `TML_DIR` to your tModLoader install.
-3. Run `scripts/gate.sh` to build `dist/boss-practice-modded.tmod`.
-4. Copy `dist/boss-practice-modded.tmod` into your tModLoader `Mods` folder and enable Boss Practice Modded under Workshop > Manage Mods.
-
-For multiplayer, enable the mod on the server and on every client.
+To build from source you need the .NET 8 SDK. Run `scripts/gate.sh` and copy `dist/boss-practice-modded.tmod` into your tModLoader `Mods` folder. Set `TML_DIR` if tModLoader is not in the default Steam folder.
 
 ## Quickstart
 
-1. Enable Boss Practice Modded and enter a world.
-2. Press P (rebindable in Settings > Controls) to open the boss menu.
-3. Pick a boss from the list. Use the search box or the arrow buttons above the list to filter by mod.
-4. Choose a starting phase and click Spawn boss. The active boss panel shows live health, phase-jump buttons and Despawn.
-5. To jump a boss to a later phase, click a jump button: Phase 2 moves it under 50% health, Phase 3 under 25%, Final under 10%, and Phase 1 returns it to full health.
-6. Open Settings > Mod Configs > Boss Practice Modded to enable respawning the same boss after an attempt and to clear other hostile enemies between attempts.
+1. Enter a world and press P (rebindable in Settings > Controls).
+2. Pick a boss from the list. Type in the search box, or use the arrows above the list to filter by mod.
+3. Choose a starting phase and click Spawn boss.
+4. Fight. The active boss panel shows health, the attempt timer and the phase-jump buttons.
 
-![Boss Practice menu after jumping Clockwork Warden to 9% health](docs/screenshots/phase-jump.png)
+![Eye of Cthulhu spawned above the player at Phase 2 with the practice status in chat](docs/screenshots/boss-in-world.png)
 
-After clicking Final, the status line reports the jump and the active boss panel shows 9% health.
+Eye of Cthulhu spawned above the player at the Phase 2 preset, with the spawn message in chat.
 
-![Clockwork Warden spawned in the world above the player at 49% health](docs/screenshots/world-boss.png)
+![Active boss panel showing the attempt timer and a saved best time](docs/screenshots/active-boss.png)
 
-Clockwork Warden spawned above the player at 49% health, with the spawn message in chat.
+The active boss panel shows the running attempt timer. The best time comes from an earlier clear.
 
-Modded bosses have no shared phase API, so the phase presets use the health thresholds most Terraria bosses switch at. A spawned boss starts just under the chosen threshold so health-gated phase logic triggers on its first AI tick. For an exact starting percent, use the chat command.
+![Searching the boss list for skeletron](docs/screenshots/search.png)
 
-![Searching the boss list for gear after filtering to a test mod](docs/screenshots/search.png)
+Searching narrows the list as you type. Skeletron is one entry, whichever of its parts you fight.
 
-Searching for "gear" after filtering to a test mod leaves Gear Golem, spawned at Phase 3 with 24% health.
+## Features
+
+- Every loaded boss: Vanilla and modded bosses appear in the list, with their mod shown. A boss made of several parts is one entry: The Twins spawn as both eyes, Skeletron Prime as the head and arms, and the Moon Lord as one fight.
+- Start where you want: Phase 1 (full health), Phase 2 (under 50%), Phase 3 (under 25%) or Final (under 10%). The presets act on the whole encounter's health. Bosses with no phases, such as the Eater of Worlds, say so and offer full health only.
+- Phase jumps: Move the boss to any phase while you fight it.
+- Attempt tracker: Each attempt is timed. For every boss and starting phase the mod keeps your attempts, your last result (cleared, died or left) and your best clear time. The active boss panel and the boss details show them, and chat lines report each result.
+- Auto respawn: Optionally restart the same boss at the same phase after you die, with a delay you choose.
+- Arena cleanup: Optionally remove other hostile enemies when a practice fight starts or ends. Town NPCs, critters and target dummies stay.
+- Clean practice: Every part of a practice boss drops no loot and sets no boss-defeat flags, so practising never moves your world forward. The Wall of Flesh needs the Underworld and tells you so anywhere else.
 
 ### Chat commands
 
 | Command | Effect |
 | --- | --- |
-| `/practice list [mod]` | List loaded bosses, optionally filtered by mod name. |
-| `/practice <boss> [health%] [phase <1-4>]` | Spawn a named boss at an exact health percent or phase preset. |
-| `/practice phase <1-4>` | Jump the active practice boss to a phase preset. |
-| `/practice clear` | Despawn the active practice boss. |
+| `/practice list [mod]` | List loaded bosses, optionally for one mod. |
+| `/practice <boss> [health%] [phase <1-4>]` | Spawn a boss at an exact health percent or a phase preset. |
+| `/practice phase <1-4>` | Jump the active boss to a phase preset. |
+| `/practice clear` | Despawn the active boss. |
+| `/practice records [boss]` | Show your attempts and best times, for one boss or all. |
+| `/practice resetrecords [boss]` | Clear your records, for one boss or all. |
 
-## Features
+![Boss Practice Modded config page](docs/screenshots/config.png)
 
-| | |
-| --- | --- |
-| Every loaded boss | Builds the list from vanilla and all enabled mods' boss NPCs, including types counted as bosses without `NPC.boss`. |
-| Search and mod filter | Type to match boss names or mod names, and cycle All bosses, Vanilla, and each loaded mod. |
-| Spawn any boss | Spawns the selected boss at the first clear spot above you; spawning another replaces the active practice boss. |
-| Phase selection | Choose Phase 1 (100%), Phase 2 (under 50%), Phase 3 (under 25%) or Final (under 10%) before spawning. |
-| Phase jumps | Move the active boss's health to any phase threshold while you fight it. |
-| Auto respawn | Optionally clear the boss when you die and restart the same boss at the same phase after a configurable delay. The active boss panel shows the pending attempt. |
-| Clear other enemies | Optionally remove hostile enemies when spawning or despawning a practice boss, keeping town NPCs, critters and target dummies. |
-| `/practice` commands | List, spawn at a percent or phase, jump the active boss, or despawn from chat. |
-| Clean practice | Practice bosses drop no loot, run no modded `OnKill` hooks, and set no boss-defeat world flags. |
+Settings for auto respawn, arena cleanup and chat lines.
 
-## Compatibility and limits
+## Records
 
-- Works with tModLoader for Terraria 1.4.4. Modded bosses appear automatically when their mod is enabled and their NPC sets `NPC.boss = true` or `NPCID.Sets.ShouldBeCountedAsBoss`.
-- Practice bosses are tracked server-side; modded `OnKill` hooks are skipped so practice does not count toward a mod's own boss progression. Modded bosses spawn with their target player already set, so AI that reads the target on spawn works from the first tick.
-- Practice settings are server-side: the server's values apply to every player. The menu sends requests to the server in multiplayer and syncs the active boss, pending respawn and its preset, but multiplayer was not tested with a second client.
-- Screenshots come from a headless tModLoader run with an isolated save and a scratch test mod containing two bosses (Clockwork Warden and Gear Golem). The test mod is not shipped with Boss Practice Modded.
+Records are saved in your character, per boss and per starting phase, so they follow the character between worlds. A run from a custom health percent counts as an attempt but has no best time. In multiplayer, the server works out the result and sends it to the player the boss was spawned for. That player's game saves the record and prints the chat lines, and the `/practice records` commands read only your own character. Turn the chat lines off in the client config. Removing the mod leaves your character loadable.
+
+## Compatibility
+
+- tModLoader for Terraria 1.4.4. Modded bosses appear when their mod is enabled and their NPC sets `NPC.boss` or `NPCID.Sets.ShouldBeCountedAsBoss`.
+- Modded bosses have no shared phase API, so presets use health thresholds. The boss starts just under the chosen threshold so its phase logic triggers on the first tick. For an exact start, use the chat command.
+- Practice settings apply to everyone in a multiplayer world. Multiplayer is covered by headless server checks, but was not tested with a second client.
 
 ## Development
 
 ```bash
-dotnet run --project tests   # catalog, phase, health, lookup and command tests, no tModLoader needed
-scripts/gate.sh              # format check, tests, then the mod build and package into dist/
-scripts/smoke.sh             # headless server load, mod checks and shutdown after the gate
+dotnet run --project tests   # catalog, phase, record and command rules, no tModLoader needed
+scripts/gate.sh              # format check, tests, mod build and package into dist/
+scripts/smoke.sh             # headless server load and in-game checks, after the gate
+scripts/capture.sh .         # rebuilds docs/screenshots from real vanilla captures
+python3 scripts/draw_icon.py # redraws the pixel icon
 ```
 
-The mod build needs a local tModLoader install. Set `TML_DIR` if it is not in the default Steam folder. `scripts/gate.sh` fails when tModLoader is missing instead of skipping the mod build. CI installs the pinned tModLoader from `scripts/tml-version.txt`, runs the gate and the load smoke, and uploads `dist/boss-practice-modded.tmod`.
+The mod build needs a local tModLoader install. `scripts/capture.sh` needs the Steam tModLoader client and a virtual display (Xvfb), runs muted on its own display and builds a test-only helper from `capture/` that is never packaged. CI installs the pinned tModLoader from `scripts/tml-version.txt`, runs the gate and the smoke, and uploads the `.tmod`.
 
-A release is a signed `vX.Y.Z` tag on `main` matching `BossPracticeModded/build.txt`. `release.yml` builds with the pinned tModLoader and attaches the `.tmod` and the CHANGELOG notes to the GitHub release. Publish to the Steam Workshop from tModLoader's Mod Sources menu.
+A release is a signed `vX.Y.Z` tag on `main` matching `BossPracticeModded/build.txt`. `release.yml` attaches the `.tmod` and the CHANGELOG notes to the GitHub release.
 
 See [CONTRIBUTING](https://github.com/cjber/.github/blob/main/CONTRIBUTING.md) and [SECURITY](https://github.com/cjber/.github/blob/main/SECURITY.md). Licensed under [MIT](LICENSE).

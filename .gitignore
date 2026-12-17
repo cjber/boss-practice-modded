@@ -11,4 +11,5 @@ tests/bin/
 tests/obj/
 .run/
 .build/
+.cache/
 .dotnet-home/
