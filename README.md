@@ -68,7 +68,7 @@ Searching for "gear" after filtering to a test mod leaves Gear Golem, spawned at
 
 ## Compatibility and limits
 
-- Works with tModLoader for Terraria 1.4.4. Modded bosses from Calamity, Thorium and other mods appear automatically when their mod is enabled and their NPC sets `NPC.boss = true` or `NPCID.Sets.ShouldBeCountedAsBoss`.
+- Works with tModLoader for Terraria 1.4.4. Modded bosses appear automatically when their mod is enabled and their NPC sets `NPC.boss = true` or `NPCID.Sets.ShouldBeCountedAsBoss`.
 - Practice bosses are tracked server-side; modded `OnKill` hooks are skipped so practice does not count toward a mod's own boss progression. Modded bosses spawn with their target player already set, so AI that reads the target on spawn works from the first tick.
 - Practice settings are server-side: the server's values apply to every player. The menu sends requests to the server in multiplayer and syncs the active boss, pending respawn and its preset, but multiplayer was not tested with a second client.
 - Screenshots come from a headless tModLoader run with an isolated save and a scratch test mod containing two bosses (Clockwork Warden and Gear Golem). The test mod is not shipped with Boss Practice Modded.

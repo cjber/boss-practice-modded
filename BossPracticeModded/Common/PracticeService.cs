@@ -33,13 +33,10 @@ public static class PracticeService
             return Msg("UI.SpawnRequested", entry.Name);
         }
 
-        return SpawnInternal(player, entry, percent, phaseMode);
+        return SpawnFor(player, entry, percent, phaseMode);
     }
 
-    public static string SpawnAutoRespawn(Player player, BossEntry entry, int percent, bool phaseMode)
-        => SpawnInternal(player, entry, percent, phaseMode);
-
-    private static string SpawnInternal(Player player, BossEntry entry, int percent, bool phaseMode)
+    public static string SpawnFor(Player player, BossEntry entry, int percent, bool phaseMode)
     {
         if (player == null || !player.active || player.dead)
             return Msg("Messages.PlayerDead");

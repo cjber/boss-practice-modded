@@ -42,6 +42,6 @@ Modded bosses have no shared phase API, so the phase presets use health threshol
 
 ## Compatibility
 
-Works with tModLoader for Terraria 1.4.4. Modded bosses from Calamity, Thorium and other mods appear when their mod is enabled and their NPC sets `NPC.boss = true` or `NPCID.Sets.ShouldBeCountedAsBoss`. Settings are server-side and apply to everyone in a multiplayer world. Multiplayer uses request packets to the server and syncs the active boss, pending respawn and its preset; singleplayer and the menu were verified headlessly with a test mod, while a second multiplayer client was not tested.
+Works with tModLoader for Terraria 1.4.4. Modded bosses appear when their mod is enabled and their NPC sets `NPC.boss = true` or `NPCID.Sets.ShouldBeCountedAsBoss`. Auto respawn and arena cleanup are set in Settings > Mod Configs and apply to everyone in a multiplayer world. Multiplayer uses request packets to the server and syncs the active boss, pending respawn and its preset; singleplayer and the menu were verified headlessly with a test mod, while a second multiplayer client was not tested.
 
 Source, issues and changelog: https://github.com/cjber/boss-practice-modded

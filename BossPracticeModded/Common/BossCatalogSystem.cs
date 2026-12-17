@@ -221,7 +221,7 @@ public class BossCatalogSystem : ModSystem
             return;
         }
 
-        string message = PracticeService.SpawnAutoRespawn(target, entry, spec.Percent, spec.PhaseMode);
+        string message = PracticeService.SpawnFor(target, entry, spec.Percent, spec.PhaseMode);
         PracticeNet.NotifyAll(message, new Color(255, 222, 150));
     }
 
