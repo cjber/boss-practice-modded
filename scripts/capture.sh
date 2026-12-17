@@ -29,7 +29,7 @@ wait_for_other_captures() {
       [[ $pid == "$$" ]] && continue
       local cmd
       cmd=$(tr '\0' ' ' < "$proc/cmdline" 2>/dev/null || true)
-      if [[ $cmd == *scripts/capture.sh* ]]; then
+      if [[ $cmd =~ ^(/usr/bin/)?bash\ (\./)?scripts/capture\.sh ]]; then
         local cwd
         cwd=$(readlink "$proc/cwd" 2>/dev/null || true)
         if [[ -n $cwd && $cwd != "$PWD" ]]; then
@@ -75,8 +75,10 @@ rm "$run_tml/tModLoader.dll"
 cp "$tml/tModLoader.dll" "$run_tml/tModLoader.dll"
 
 # Build the test-only capture helper mod into the capture save; it is never part of dist/.
+# No shared compiler or node reuse: a build server left behind would inherit the capture lock.
+export DOTNET_CLI_USE_MSBUILD_SERVER=0
 dotnet build capture/BossPracticeModdedCapture/BossPracticeModdedCapture.csproj -c Debug \
-  -p:TmlDir="$tml" "-p:ExtraBuildModFlags=-tmlsavedirectory $save" > "$save/helper-build.log" 2>&1 || {
+  -p:UseSharedCompilation=false -nodeReuse:false -p:TmlDir="$tml" "-p:ExtraBuildModFlags=-tmlsavedirectory $save" > "$save/helper-build.log" 2>&1 || {
   tail -n 60 "$save/helper-build.log" >&2
   exit 1
 }
