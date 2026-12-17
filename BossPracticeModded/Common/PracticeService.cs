@@ -29,25 +29,43 @@ public static class PracticeService
 
         if (Main.netMode == NetmodeID.MultiplayerClient)
         {
-            PracticeNet.SendSpawn(entry.Type, percent, phaseMode);
+            PracticeNet.SendSpawn(entry.Type, BossCatalog.ClampPercent(percent), phaseMode);
             return Msg("UI.SpawnRequested", entry.Name);
         }
 
+        return SpawnFor(player, entry, percent, phaseMode);
+    }
+
+    public static string SpawnFor(Player player, BossEntry entry, int percent, bool phaseMode)
+    {
+        if (player == null || !player.active || player.dead)
+            return Msg("Messages.PlayerDead");
+
         BossCatalogSystem system = BossCatalogSystem.Instance;
-        ClearInternal(system, broadcast: false);
+        int clampedPercent = BossCatalog.ClampPercent(percent);
+        ClearActive();
+        ClearHostiles(system);
 
         Vector2 position = FindSpawnPosition(player);
-        int index = NPC.NewNPC(new EntitySource_Misc("BossPracticeModded"), (int)position.X, (int)position.Y, entry.Type);
+        int index = NPC.NewNPC(
+            new EntitySource_Misc("BossPracticeModded"),
+            (int)position.X,
+            (int)position.Y,
+            entry.Type,
+            Target: player.whoAmI);
         if (index < 0 || index >= Main.maxNPCs || !Main.npc[index].active)
             return Msg("Messages.SpawnFailed", entry.Name);
 
         NPC npc = Main.npc[index];
         npc.target = player.whoAmI;
-        npc.life = Math.Max(1, BossCatalog.CalcStartLife(npc.lifeMax, percent, phaseMode));
+        npc.life = Math.Max(1, BossCatalog.CalcStartLife(npc.lifeMax, clampedPercent, phaseMode));
         npc.netUpdate = true;
+        SyncNPC(index);
 
         system.ActiveWhoAmI = index;
         system.ActiveType = entry.Type;
+        system.TargetWhoAmI = player.whoAmI;
+        system.Session.Remember(new PracticeSpawnSpec(entry.Type, clampedPercent, phaseMode));
         PracticeNet.BroadcastState();
 
         return Msg("Messages.Spawned", entry.Name, BossCatalog.PercentOf(npc.life, npc.lifeMax));
@@ -57,7 +75,7 @@ public static class PracticeService
     {
         if (Main.netMode == NetmodeID.MultiplayerClient)
         {
-            PracticeNet.SendJump(percent, phaseMode);
+            PracticeNet.SendJump(BossCatalog.ClampPercent(percent), phaseMode);
             return Msg("UI.JumpRequested");
         }
 
@@ -65,8 +83,11 @@ public static class PracticeService
         if (!system.TryGetActive(out NPC npc, out BossEntry entry))
             return Msg("UI.NoActiveStatus");
 
-        npc.life = Math.Max(1, BossCatalog.CalcStartLife(npc.lifeMax, percent, phaseMode));
+        int clampedPercent = BossCatalog.ClampPercent(percent);
+        npc.life = Math.Max(1, BossCatalog.CalcStartLife(npc.lifeMax, clampedPercent, phaseMode));
         npc.netUpdate = true;
+        SyncNPC(npc.whoAmI);
+        system.Session.UpdatePreset(clampedPercent, phaseMode);
         return Msg("Messages.Jumped", entry.Name, BossCatalog.PercentOf(npc.life, npc.lifeMax));
     }
 
@@ -80,26 +101,56 @@ public static class PracticeService
 
         BossCatalogSystem system = BossCatalogSystem.Instance;
         bool hadBoss = system.ActiveWhoAmI >= 0;
-        ClearInternal(system, broadcast: true);
-        return hadBoss ? Msg("Messages.Cleared") : Msg("UI.NoActiveStatus");
+        bool hadWaiting = system.Session.Waiting;
+        ClearActive();
+        system.Session.CancelRespawn();
+        if (BossPracticeConfig.Instance != null && BossPracticeConfig.Instance.ClearOtherEnemies)
+            ClearHostiles(system);
+        if (hadBoss || hadWaiting)
+            PracticeNet.BroadcastState();
+        return hadBoss || hadWaiting ? Msg("Messages.Cleared") : Msg("UI.NoActiveStatus");
     }
 
-    private static void ClearInternal(BossCatalogSystem system, bool broadcast)
+    /// <summary>Removes the active practice boss without cancelling the stored respawn preset.</summary>
+    public static void ClearActive()
     {
+        BossCatalogSystem system = BossCatalogSystem.Instance;
         if (system.ActiveWhoAmI >= 0 && system.ActiveWhoAmI < Main.maxNPCs)
         {
             NPC old = Main.npc[system.ActiveWhoAmI];
             if (old.active)
             {
                 old.active = false;
-                if (Main.netMode == NetmodeID.Server)
-                    NetMessage.SendData(MessageID.SyncNPC, -1, -1, null, old.whoAmI);
+                SyncNPC(old.whoAmI);
             }
         }
         system.ActiveWhoAmI = -1;
         system.ActiveType = -1;
-        if (broadcast)
-            PracticeNet.BroadcastState();
+    }
+
+    private static void ClearHostiles(BossCatalogSystem system)
+    {
+        if (BossPracticeConfig.Instance == null || !BossPracticeConfig.Instance.ClearOtherEnemies)
+            return;
+        for (int i = 0; i < Main.maxNPCs; i++)
+        {
+            NPC npc = Main.npc[i];
+            int type = npc.type;
+            bool critter = type >= 0 && type < NPCID.Sets.CountsAsCritter.Length && NPCID.Sets.CountsAsCritter[type];
+            bool townPet = type >= 0 && type < NPCID.Sets.IsTownPet.Length && NPCID.Sets.IsTownPet[type];
+            if (!BossCatalog.IsArenaEnemy(npc.active, npc.friendly, npc.townNPC, critter, townPet, type == NPCID.TargetDummy))
+                continue;
+            if (system.IsPracticeBoss(npc))
+                continue;
+            npc.active = false;
+            SyncNPC(npc.whoAmI);
+        }
+    }
+
+    private static void SyncNPC(int whoAmI)
+    {
+        if (Main.netMode == NetmodeID.Server)
+            NetMessage.SendData(MessageID.SyncNPC, -1, -1, null, whoAmI);
     }
 
     private static Vector2 FindSpawnPosition(Player player)

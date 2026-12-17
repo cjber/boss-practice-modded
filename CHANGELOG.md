@@ -5,8 +5,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Auto respawn option in Mod Configs: restart the same boss at the same phase after you or the boss die, with a configurable delay. The active boss panel shows the pending attempt and its starting health.
+- Clear other enemies option in Mod Configs: remove hostile enemies when spawning or despawning a practice boss, keeping town NPCs, critters and target dummies.
+- Multiplayer state sync now carries the pending respawn and its preset, and spawned bosses target the player who requested them from their first tick.
+
 ### Changed
 
+- Out-of-range health percents from commands or clients are clamped before spawning or jumping.
+- Leaving or reloading a world clears the active practice boss and any pending respawn.
 - Reworded the in-game menu text and mod description to read more plainly.
 - Set the mod version to `1.0.0` so releases tag as `vX.Y.Z`.
 

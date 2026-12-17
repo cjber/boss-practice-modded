@@ -148,5 +148,51 @@ CheckEqual("a lone percent stays part of the boss query", PracticeCommandParser.
 PracticeRequest emptyBoss = PracticeCommandParser.Parse(new[] { "", "  " });
 Check("blank spawn args ask for a boss", emptyBoss.ErrorKey == "BossMissing");
 
+// Health and config bounds.
+CheckEqual("clamp low percent", BossCatalog.ClampPercent(-5), BossCatalog.MinPercent);
+CheckEqual("clamp high percent", BossCatalog.ClampPercent(250), BossCatalog.MaxPercent);
+CheckEqual("clamp keeps valid percent", BossCatalog.ClampPercent(37), 37);
+CheckEqual("respawn ticks for two seconds", BossCatalog.RespawnTicks(2), 120);
+CheckEqual("respawn ticks for zero seconds", BossCatalog.RespawnTicks(0), 0);
+CheckEqual("respawn ticks clamp low", BossCatalog.RespawnTicks(-3), 0);
+CheckEqual("respawn ticks clamp high", BossCatalog.RespawnTicks(99), BossCatalog.MaxRespawnDelaySeconds * 60);
+
+// Arena cleanup rules keep passive NPCs and target dummies.
+Check("active hostile enemy can be cleared", BossCatalog.IsArenaEnemy(active: true, friendly: false, townNpc: false, critter: false, townPet: false, targetDummy: false));
+Check("inactive NPC is not cleared", !BossCatalog.IsArenaEnemy(active: false, friendly: false, townNpc: false, critter: false, townPet: false, targetDummy: false));
+Check("friendly NPC is not cleared", !BossCatalog.IsArenaEnemy(active: true, friendly: true, townNpc: false, critter: false, townPet: false, targetDummy: false));
+Check("town NPC is not cleared", !BossCatalog.IsArenaEnemy(active: true, friendly: false, townNpc: true, critter: false, townPet: false, targetDummy: false));
+Check("critter is not cleared", !BossCatalog.IsArenaEnemy(active: true, friendly: false, townNpc: false, critter: true, townPet: false, targetDummy: false));
+Check("town pet is not cleared", !BossCatalog.IsArenaEnemy(active: true, friendly: false, townNpc: false, critter: false, townPet: true, targetDummy: false));
+Check("target dummy is not cleared", !BossCatalog.IsArenaEnemy(active: true, friendly: false, townNpc: false, critter: false, townPet: false, targetDummy: true));
+
+// Practice session: remembers presets and drives the respawn countdown.
+PracticeSession session = new();
+Check("new session has no preset and cannot respawn", session.Last == null && !session.Waiting && !session.RequestRespawn(10));
+PracticeSpawnSpec spec = new(1000, 150, true);
+session.Remember(spec);
+Check("remember clamps stored percent", session.Last != null && session.Last.Type == 1000 && session.Last.Percent == 100 && session.Last.PhaseMode);
+Check("request respawn starts the countdown", session.RequestRespawn(2) && session.Waiting && session.TicksLeft == 2);
+Check("respawn countdown pauses while the target is dead", !session.Advance(false) && session.Waiting && session.TicksLeft == 2);
+Check("respawn countdown first tick is not due", !session.Advance(true) && session.Waiting && session.TicksLeft == 1);
+Check("respawn countdown fires on its last tick", session.Advance(true) && !session.Waiting && session.TicksLeft == 0);
+Check("respawn does not fire twice", !session.Advance(true));
+
+session.Remember(new PracticeSpawnSpec(1001, 40, false));
+session.UpdatePreset(10, true);
+Check("update preset keeps boss type and changes phase",
+    session.Last != null && session.Last.Type == 1001 && session.Last.Percent == 10 && session.Last.PhaseMode);
+
+Check("zero delay respawns on the first live tick", session.RequestRespawn(0) && !session.Advance(false) && session.Advance(true));
+session.RequestRespawn(5);
+session.Remember(new PracticeSpawnSpec(1001, 25, false));
+Check("a new spawn cancels a pending respawn", !session.Waiting && session.Last != null && session.Last.Percent == 25);
+
+session.RequestRespawn(8);
+session.CancelRespawn();
+Check("cancel stops the countdown but keeps the preset", !session.Waiting && session.Last != null && session.Last.Type == 1001);
+session.Reset();
+Check("reset clears the preset and countdown", session.Last == null && !session.Waiting && session.TicksLeft == 0);
+
 Console.WriteLine($"{passed} passed, {failures} failed");
 return failures == 0 ? 0 : 1;
