@@ -1,7 +1,9 @@
 using System.IO;
 using Microsoft.Xna.Framework;
 using Terraria;
+using Terraria.Chat;
 using Terraria.ID;
+using Terraria.Localization;
 using Terraria.ModLoader;
 
 namespace BossPracticeModded.Common;
@@ -26,7 +28,7 @@ public static class PracticeNet
         ModPacket packet = mod.GetPacket();
         packet.Write((byte)PracticeMessage.SpawnRequest);
         packet.Write(npcType);
-        packet.Write(percent);
+        packet.Write(BossCatalog.ClampPercent(percent));
         packet.Write(phaseMode);
         packet.Send();
     }
@@ -48,7 +50,7 @@ public static class PracticeNet
             return;
         ModPacket packet = mod.GetPacket();
         packet.Write((byte)PracticeMessage.JumpRequest);
-        packet.Write(percent);
+        packet.Write(BossCatalog.ClampPercent(percent));
         packet.Write(phaseMode);
         packet.Send();
     }
@@ -63,8 +65,7 @@ public static class PracticeNet
         BossCatalogSystem system = BossCatalogSystem.Instance;
         ModPacket packet = mod.GetPacket();
         packet.Write((byte)PracticeMessage.StateSync);
-        packet.Write(system.ActiveWhoAmI);
-        packet.Write(system.ActiveType);
+        system.WriteState(packet);
         packet.Send();
     }
 
@@ -74,6 +75,14 @@ public static class PracticeNet
         packet.Write((byte)PracticeMessage.Notice);
         packet.Write(message);
         packet.Send(toClient);
+    }
+
+    public static void NotifyAll(string message, Color color)
+    {
+        if (Main.netMode == NetmodeID.Server)
+            ChatHelper.BroadcastChatMessage(NetworkText.FromLiteral(message), color);
+        else if (Main.netMode == NetmodeID.SinglePlayer)
+            Main.NewText(message, color);
     }
 
     public static void Handle(Mod mod, BinaryReader reader, int whoAmI)
@@ -107,9 +116,7 @@ public static class PracticeNet
                 }
             case PracticeMessage.StateSync when Main.netMode == NetmodeID.MultiplayerClient:
                 {
-                    BossCatalogSystem system = BossCatalogSystem.Instance;
-                    system.ClientActiveWhoAmI = reader.ReadInt32();
-                    system.ClientActiveType = reader.ReadInt32();
+                    BossCatalogSystem.Instance.ReadState(reader);
                     break;
                 }
             case PracticeMessage.Notice when Main.netMode == NetmodeID.MultiplayerClient:

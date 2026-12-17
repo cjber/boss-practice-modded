@@ -512,6 +512,14 @@ public class BossPracticeUI : UIState
             activeName.TextColor = new Color(255, 228, 160);
             activeHealth.SetText(L("UI.ActiveHealth", npc.life, npc.lifeMax, BossCatalog.PercentOf(npc.life, npc.lifeMax)));
         }
+        else if (catalog.TryGetRespawnInfo(out BossEntry respawnEntry, out int percent, out bool phaseMode))
+        {
+            activeName.SetText(L("UI.Respawning", respawnEntry.Name));
+            activeName.TextColor = new Color(255, 228, 160);
+            activeHealth.SetText(phaseMode
+                ? L("UI.RespawningBelow", percent)
+                : L("UI.RespawningAt", percent));
+        }
         else
         {
             activeName.SetText(L("UI.NoActiveBoss"));

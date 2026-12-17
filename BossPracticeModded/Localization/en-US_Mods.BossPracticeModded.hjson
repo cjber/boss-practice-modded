@@ -26,6 +26,9 @@ UI: {
 	Spawn: Spawn boss
 	ActiveTitle: Active practice boss
 	NoActiveBoss: No practice boss active.
+	Respawning: Respawning {0}...
+	RespawningAt: Next attempt starts at {0}% health.
+	RespawningBelow: Next attempt starts just under {0}% health.
 	ActiveHealth: Health {0} / {1} ({2}%)
 	JumpLabel: Jump active boss to phase
 	Despawn: Despawn
@@ -63,5 +66,26 @@ Command: {
 		BothPercentAndPhase: Use either a health percent or a phase, not both.
 		PercentRange: Health percent must be 1 to 100.
 		BossMissing: Enter a boss name. See /practice help.
+	}
+}
+
+Configs: {
+	BossPracticeConfig: {
+		DisplayName: Boss Practice
+
+		AutoRespawn: {
+			Label: Respawn the boss after an attempt
+			Tooltip: Respawn the same boss at the same phase after you or the boss die. Turn off to spawn bosses one at a time.
+		}
+
+		RespawnDelaySeconds: {
+			Label: Respawn delay in seconds
+			Tooltip: Seconds to wait before the next attempt starts.
+		}
+
+		ClearOtherEnemies: {
+			Label: Clear other enemies
+			Tooltip: Remove hostile enemies when spawning or despawning a practice boss. Town NPCs, critters and target dummies stay.
+		}
 	}
 }

@@ -54,6 +54,76 @@ public sealed class BossLookupResult
     public bool Found => Entry != null;
 }
 
+public sealed class PracticeSpawnSpec
+{
+    public int Type { get; }
+    public int Percent { get; }
+    public bool PhaseMode { get; }
+
+    public PracticeSpawnSpec(int type, int percent, bool phaseMode)
+    {
+        Type = type;
+        Percent = BossCatalog.ClampPercent(percent);
+        PhaseMode = phaseMode;
+    }
+}
+
+/// <summary>Server-side memory of the last requested boss and any pending automatic respawn.</summary>
+public sealed class PracticeSession
+{
+    public PracticeSpawnSpec? Last { get; private set; }
+    public bool Waiting { get; private set; }
+    public int TicksLeft { get; private set; }
+
+    public void Remember(PracticeSpawnSpec spec)
+    {
+        Last = spec;
+        Waiting = false;
+        TicksLeft = 0;
+    }
+
+    public void UpdatePreset(int percent, bool phaseMode)
+    {
+        if (Last == null)
+            return;
+        Last = new PracticeSpawnSpec(Last.Type, percent, phaseMode);
+    }
+
+    public void CancelRespawn()
+    {
+        Waiting = false;
+        TicksLeft = 0;
+    }
+
+    public void Reset()
+    {
+        Last = null;
+        CancelRespawn();
+    }
+
+    public bool RequestRespawn(int delayTicks)
+    {
+        if (Last == null)
+            return false;
+        Waiting = true;
+        TicksLeft = Math.Max(0, delayTicks);
+        return true;
+    }
+
+    /// <summary>Counts down one tick while the target player is alive; true when the respawn is due.</summary>
+    public bool Advance(bool targetAlive)
+    {
+        if (!Waiting || !targetAlive)
+            return false;
+        if (TicksLeft > 0)
+            TicksLeft--;
+        if (TicksLeft > 0)
+            return false;
+        Waiting = false;
+        return true;
+    }
+}
+
 public enum PracticeRequestKind
 {
     Help,
@@ -80,6 +150,18 @@ public static class BossCatalog
     public const string VanillaSourceId = "Terraria";
     public const int MinPercent = 1;
     public const int MaxPercent = 100;
+    public const int MinRespawnDelaySeconds = 0;
+    public const int MaxRespawnDelaySeconds = 10;
+    public const int TicksPerSecond = 60;
+
+    public static int ClampPercent(int percent) => Math.Clamp(percent, MinPercent, MaxPercent);
+
+    public static int RespawnTicks(int seconds)
+        => Math.Clamp(seconds, MinRespawnDelaySeconds, MaxRespawnDelaySeconds) * TicksPerSecond;
+
+    /// <summary>Whether an NPC is a hostile enemy that arena cleanup may remove.</summary>
+    public static bool IsArenaEnemy(bool active, bool friendly, bool townNpc, bool critter, bool townPet, bool targetDummy)
+        => active && !friendly && !townNpc && !critter && !townPet && !targetDummy;
 
     public static readonly IReadOnlyList<PhasePreset> PhasePresets = new[]
     {
@@ -147,7 +229,7 @@ public static class BossCatalog
     {
         if (lifeMax <= 1)
             return Math.Max(1, lifeMax);
-        percent = Math.Clamp(percent, MinPercent, MaxPercent);
+        percent = ClampPercent(percent);
         if (percent >= MaxPercent)
             return lifeMax;
         long scaled = (long)lifeMax * percent / 100L;

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -21,10 +22,16 @@ public class BossCatalogSystem : ModSystem
     // Server and singleplayer tracking.
     public int ActiveWhoAmI { get; set; } = -1;
     public int ActiveType { get; set; } = -1;
+    public int TargetWhoAmI { get; set; } = -1;
+    public PracticeSession Session { get; } = new();
 
     // Client mirror, kept in sync by StateSync packets and world data.
     public int ClientActiveWhoAmI { get; set; } = -1;
     public int ClientActiveType { get; set; } = -1;
+    public bool ClientWaiting { get; set; }
+    public int ClientLastType { get; set; } = -1;
+    public int ClientLastPercent { get; set; } = 100;
+    public bool ClientLastPhaseMode { get; set; }
 
     public override void OnWorldLoad()
     {
@@ -43,10 +50,7 @@ public class BossCatalogSystem : ModSystem
         Entries = new List<BossEntry>();
         byType.Clear();
         Built = false;
-        ActiveWhoAmI = -1;
-        ActiveType = -1;
-        ClientActiveWhoAmI = -1;
-        ClientActiveType = -1;
+        ResetRuntimeState();
     }
 
     public void Build()
@@ -116,48 +120,159 @@ public class BossCatalogSystem : ModSystem
     public bool IsPracticeBoss(NPC npc)
         => ActiveWhoAmI >= 0 && npc.whoAmI == ActiveWhoAmI && npc.type == ActiveType;
 
+    public bool TryGetTargetPlayer(out Player player)
+    {
+        player = null!;
+        if (TargetWhoAmI < 0 || TargetWhoAmI >= Main.maxPlayers)
+            return false;
+        Player candidate = Main.player[TargetWhoAmI];
+        if (candidate == null || !candidate.active || candidate.dead)
+            return false;
+        player = candidate;
+        return true;
+    }
+
+    private bool IsTargetConnected()
+    {
+        if (TargetWhoAmI < 0 || TargetWhoAmI >= Main.maxPlayers)
+            return false;
+        Player candidate = Main.player[TargetWhoAmI];
+        return candidate != null && candidate.active;
+    }
+
+    public bool TryGetRespawnInfo(out BossEntry entry, out int percent, out bool phaseMode)
+    {
+        entry = null!;
+        percent = CurrentLastPercent;
+        phaseMode = CurrentLastPhaseMode;
+        if (!IsWaiting)
+            return false;
+        int type = CurrentLastType;
+        if (type < 0 || !byType.TryGetValue(type, out BossEntry? found))
+            return false;
+        entry = found;
+        return true;
+    }
+
+    public bool IsWaiting => Main.netMode == NetmodeID.MultiplayerClient ? ClientWaiting : Session.Waiting;
+    public int CurrentLastType => Main.netMode == NetmodeID.MultiplayerClient ? ClientLastType : Session.Last?.Type ?? -1;
+    public int CurrentLastPercent => Main.netMode == NetmodeID.MultiplayerClient ? ClientLastPercent : Session.Last?.Percent ?? 100;
+    public bool CurrentLastPhaseMode => Main.netMode == NetmodeID.MultiplayerClient ? ClientLastPhaseMode : Session.Last?.PhaseMode ?? false;
+
     public override void PostUpdateEverything()
     {
         if (Main.netMode == NetmodeID.MultiplayerClient)
             return;
-        if (ActiveWhoAmI < 0)
+
+        BossPracticeConfig? config = BossPracticeConfig.Instance;
+        bool autoRespawn = config != null && config.AutoRespawn;
+
+        if (ActiveWhoAmI >= 0)
+        {
+            bool gone = ActiveWhoAmI >= Main.maxNPCs
+                || !Main.npc[ActiveWhoAmI].active
+                || Main.npc[ActiveWhoAmI].life <= 0
+                || Main.npc[ActiveWhoAmI].type != ActiveType;
+            bool targetDead = autoRespawn && !TryGetTargetPlayer(out _);
+            if (gone || targetDead)
+            {
+                if (gone)
+                {
+                    ActiveWhoAmI = -1;
+                    ActiveType = -1;
+                }
+                else
+                {
+                    PracticeService.ClearActive();
+                }
+                if (!autoRespawn || config == null || !Session.RequestRespawn(BossCatalog.RespawnTicks(config.RespawnDelaySeconds)))
+                    TargetWhoAmI = -1;
+                PracticeNet.BroadcastState();
+            }
+        }
+
+        if (!Session.Waiting)
             return;
-        bool gone = ActiveWhoAmI >= Main.maxNPCs
-            || !Main.npc[ActiveWhoAmI].active
-            || Main.npc[ActiveWhoAmI].life <= 0
-            || Main.npc[ActiveWhoAmI].type != ActiveType;
-        if (!gone)
+
+        if (!autoRespawn)
+        {
+            Session.CancelRespawn();
+            PracticeNet.BroadcastState();
             return;
-        ActiveWhoAmI = -1;
-        ActiveType = -1;
-        PracticeNet.BroadcastState();
+        }
+
+        if (!IsTargetConnected())
+        {
+            Session.CancelRespawn();
+            TargetWhoAmI = -1;
+            PracticeNet.BroadcastState();
+            return;
+        }
+
+        bool targetAlive = TryGetTargetPlayer(out Player target);
+        if (!Session.Advance(targetAlive))
+            return;
+
+        PracticeSpawnSpec? spec = Session.Last;
+        if (spec == null || !TryGetEntry(spec.Type, out BossEntry entry) || !targetAlive)
+        {
+            Session.CancelRespawn();
+            PracticeNet.BroadcastState();
+            return;
+        }
+
+        string message = PracticeService.SpawnAutoRespawn(target, entry, spec.Percent, spec.PhaseMode);
+        PracticeNet.NotifyAll(message, new Color(255, 222, 150));
     }
 
-    public override void NetSend(BinaryWriter writer)
+    public void WriteState(BinaryWriter writer)
     {
         writer.Write(ActiveWhoAmI);
         writer.Write(ActiveType);
+        writer.Write(Session.Waiting);
+        if (Session.Last == null)
+        {
+            writer.Write(-1);
+            writer.Write(100);
+            writer.Write(false);
+        }
+        else
+        {
+            writer.Write(Session.Last.Type);
+            writer.Write(Session.Last.Percent);
+            writer.Write(Session.Last.PhaseMode);
+        }
     }
 
-    public override void NetReceive(BinaryReader reader)
+    public void ReadState(BinaryReader reader)
     {
         ClientActiveWhoAmI = reader.ReadInt32();
         ClientActiveType = reader.ReadInt32();
+        ClientWaiting = reader.ReadBoolean();
+        ClientLastType = reader.ReadInt32();
+        ClientLastPercent = reader.ReadInt32();
+        ClientLastPhaseMode = reader.ReadBoolean();
     }
 
-    public override void OnWorldUnload()
+    public override void NetSend(BinaryWriter writer) => WriteState(writer);
+
+    public override void NetReceive(BinaryReader reader) => ReadState(reader);
+
+    public override void OnWorldUnload() => ResetRuntimeState();
+
+    public override void ClearWorld() => ResetRuntimeState();
+
+    private void ResetRuntimeState()
     {
         ActiveWhoAmI = -1;
         ActiveType = -1;
+        TargetWhoAmI = -1;
+        Session.Reset();
         ClientActiveWhoAmI = -1;
         ClientActiveType = -1;
-    }
-
-    public override void ClearWorld()
-    {
-        ActiveWhoAmI = -1;
-        ActiveType = -1;
-        ClientActiveWhoAmI = -1;
-        ClientActiveType = -1;
+        ClientWaiting = false;
+        ClientLastType = -1;
+        ClientLastPercent = 100;
+        ClientLastPhaseMode = false;
     }
 }
