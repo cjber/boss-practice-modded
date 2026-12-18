@@ -9,7 +9,8 @@ if [[ -z ${BPM_CAPTURE_LOCKED:-} ]]; then
   lock=${MOD_CAPTURE_LOCK:-$HOME/.cache/agent-scratch/mods-restructure/capture.lock}
   mkdir -p "$(dirname "$lock")"
   export BPM_CAPTURE_LOCKED=1
-  exec flock "$lock" "$0" "$@"
+  # -o closes the lock fd in the child, so a process left behind cannot hold the lock after this script ends.
+  exec flock -o "$lock" "$0" "$@"
 fi
 
 export DOTNET_ROOT="${DOTNET_ROOT:-$HOME/.dotnet}"
@@ -181,11 +182,16 @@ cleanup() {
   if (( started_steam )); then
     DISPLAY=":$steam_display" steam -shutdown >/dev/null 2>&1 || true
     sleep 4
-    if [[ -n ${steam_start_pid:-} ]]; then
-      kill -TERM -- -"$steam_start_pid" 2>/dev/null || true
+    # Steam starts its own sessions, so stop everything that runs on this Steam's private display.
+    for signal in TERM KILL; do
+      for env in /proc/[0-9]*/environ; do
+        if { tr "\0" "\n" < "$env"; } 2>/dev/null | grep -qx "DISPLAY=:$steam_display"; then
+          pid=${env#/proc/}
+          kill -"$signal" "${pid%/environ}" 2>/dev/null || true
+        fi
+      done
       sleep 2
-      kill -KILL -- -"$steam_start_pid" 2>/dev/null || true
-    fi
+    done
     if [[ -n ${steam_xvfb_pid:-} ]] && kill -0 "$steam_xvfb_pid" 2>/dev/null; then
       kill "$steam_xvfb_pid" 2>/dev/null || true
       wait "$steam_xvfb_pid" 2>/dev/null || true
@@ -329,7 +335,6 @@ for round in 1 2 3; do
   [[ $round == 3 ]] && { echo "rejected after 3 runs: $failed" >&2; exit 1; }
   echo "taking again: $failed"
 done
-trap - EXIT INT TERM
 
 mkdir -p docs/screenshots
 for shot in "${shots[@]}"; do

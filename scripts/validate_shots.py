@@ -6,8 +6,7 @@ from pathlib import Path
 from PIL import Image, ImageStat
 
 NAMES = ["arena-fight", "beacon", "menu", "active-boss", "search", "config"]
-# The fights are staged at night, so they are darker than the daytime shots.
-MIN_MEAN = {"arena-fight": 12.0, "active-boss": 25.0}
+MEAN_MIN = 45.0
 MIN_BAND = 3.0
 
 
@@ -20,7 +19,7 @@ def rejection(path: Path, name: str) -> str | None:
         return f"expected 1600x900, got {w}x{h}"
     stat = ImageStat.Stat(im)
     mean = sum(stat.mean) / 3.0
-    if mean < MIN_MEAN.get(name, 45.0) or max(stat.stddev) < 15.0:
+    if mean < MEAN_MIN or max(stat.stddev) < 15.0:
         return f"dark or blank (mean {mean:.1f})"
     # A frame still being drawn leaves a black band across the bottom or top.
     for i in range(3):

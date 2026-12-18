@@ -7,6 +7,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.GameInput;
+using Terraria.Graphics;
 using Terraria.ID;
 using Terraria.IO;
 using Terraria.ModLoader;
@@ -70,6 +71,7 @@ public class CaptureSystem : ModSystem
     private int baseX;
     private int groundY;
     private Vector2 cameraFocus;
+    private float zoom = 1f;
     private bool hasCameraFocus;
 
     private Mod? practice;
@@ -161,6 +163,13 @@ public class CaptureSystem : ModSystem
         Main.screenPosition = cameraFocus - new Vector2(Main.screenWidth / 2f, Main.screenHeight / 2f);
     }
 
+    // The zoom slider (Main.GameZoomTarget) tops out at 2x, so the capture scales the world view itself.
+    public override void ModifyTransformMatrix(ref SpriteViewMatrix transform)
+    {
+        if (active && !done && !Main.dedServ && !Main.gameMenu && hasCameraFocus)
+            transform.Zoom = new Vector2(Main.ForcedMinimumZoom * zoom);
+    }
+
     public override void PostUpdateEverything()
     {
         if (!active || done || Main.dedServ || Main.gameMenu)
@@ -180,9 +189,7 @@ public class CaptureSystem : ModSystem
         ApplyAmbientState();
         StageLights();
         KeepPlayer(player);
-        // The fight shot lets the boss's own AI run; every other shot holds it still.
-        if (shotIndex != ShotWorld)
-            KeepBoss(player);
+        KeepBoss(player);
         timer++;
 
         switch (shotIndex)
@@ -242,7 +249,9 @@ public class CaptureSystem : ModSystem
         player.inventory[0].SetDefaults(ItemID.Meowmere);
         player.selectedItem = 0;
         PlacePlayer(player);
-        float focusRise = shotIndex == ShotWorld ? 14f : shotIndex == ShotBeacon ? 2f : 3f;
+        // Zoom and the tiles the focus sits above the floor put the floor on the lower third and the subject mid-frame.
+        zoom = shotIndex == ShotWorld ? 2.2f : shotIndex == ShotBeacon ? 3.2f : 2f;
+        float focusRise = shotIndex == ShotWorld ? 7f : shotIndex == ShotBeacon ? 2.5f : 3f;
         cameraFocus = new Vector2(baseX * 16f + 8f, (groundY - focusRise) * 16f);
         hasCameraFocus = true;
         Mod.Logger.Info($"{Prefix} STAGED {ShotFiles[index]}");
@@ -265,7 +274,6 @@ public class CaptureSystem : ModSystem
 
     private void UpdateWorldShot()
     {
-        Main.dayTime = false;
         if (phase == 0 && timer >= 20)
         {
             // The same call the menu's Spawn button makes, so the chat line is the real status text.
@@ -274,22 +282,8 @@ public class CaptureSystem : ModSystem
             phase = 1;
             timer = 0;
         }
-        else if (phase == 1 && timer >= 40)
-        {
-            // Take the frame when the boss, in its own phase 2 dash, is close to the player.
-            Player player = Main.LocalPlayer;
-            bool close = false;
-            foreach (NPC npc in Main.npc)
-            {
-                if (npc.active && npc.boss && Vector2.Distance(npc.Center, player.Center) < 120f)
-                    close = true;
-            }
-            if (close || timer >= 1200)
-            {
-                Mod.Logger.Info($"{Prefix} fight shot saved after {timer} ticks, boss in range: {close}");
-                RequestSave();
-            }
-        }
+        else if (phase == 1 && timer >= 60)
+            RequestSave();
     }
 
     private void UpdateBeaconShot()
@@ -300,7 +294,6 @@ public class CaptureSystem : ModSystem
 
     private void UpdateActiveShot()
     {
-        Main.dayTime = false;
         if (phase == 0 && timer >= 15)
         {
             OpenMenu();
@@ -506,10 +499,10 @@ public class CaptureSystem : ModSystem
     /// <summary>Light for the frame: a soft glow under the ground so the dirt does not fall to black.</summary>
     private void StageLights()
     {
-        for (int x = baseX - 40; x <= baseX + 40; x += 4)
+        for (int x = baseX - 40; x <= baseX + 40; x += 2)
         {
-            for (int y = groundY + 2; y <= groundY + 12; y += 4)
-                Lighting.AddLight(x * 16 + 8, y * 16 + 8, 0.45f, 0.4f, 0.35f);
+            for (int y = groundY + 1; y <= groundY + 22; y += 2)
+                Lighting.AddLight(x * 16 + 8, y * 16 + 8, 1.2f, 1.05f, 0.9f);
         }
     }
 
@@ -541,32 +534,23 @@ public class CaptureSystem : ModSystem
             if (!npc.active || !npc.boss)
                 continue;
             npc.velocity = Vector2.Zero;
-            npc.Center = player.Center + new Vector2(110f, -150f);
+            // The menu shot's panel covers the middle, so its boss sits to the right of the panel.
+            npc.Center = player.Center + (shotIndex == ShotActive ? new Vector2(325f, -123f) : new Vector2(110f, -150f));
             npc.timeLeft = 600;
         }
     }
 
     private void ApplyAmbientState()
     {
-        bool night = shotIndex == ShotWorld || shotIndex == ShotActive;
-        if (!night)
-        {
-            Main.dayTime = true;
-            Main.time = 27000.0;
-        }
-        else if (Main.dayTime)
-        {
-            Main.dayTime = false;
-            Main.time = 1500.0;
-        }
+        // Afternoon light: the fights read as clearly as the menus, and the dirt below the floor is lit.
+        Main.dayTime = true;
+        Main.time = 16000.0;
         Main.dayRate = 0.0;
         Main.raining = false;
         Main.maxRaining = 0f;
         Main.bloodMoon = false;
         Main.eclipse = false;
         Main.UIScale = 1f;
-        // The zoom slider tops out at 2x; a larger target renders unzoomed.
-        Main.GameZoomTarget = shotIndex == ShotWorld ? 1.3f : 2f;
     }
 
     private void RequestSave()
@@ -736,18 +720,6 @@ public class CaptureSystem : ModSystem
             // Torches either side light the beacon as the lead of the frame.
             SetTile(left - 2, bottom, TileID.Torches);
             SetTile(left + 4, bottom, TileID.Torches);
-        }
-        if (shotIndex == ShotWorld)
-        {
-            // Torches set along each platform row light the night fight so the arena reads.
-            foreach (int row in new[] { 8, 16, 24 })
-            {
-                for (int x = left - 28; x <= left + 30; x += 7)
-                {
-                    if (Math.Abs(Math.Abs(x - left) - 12) > 1)
-                        SetTile(x, bottom - row - 1, TileID.Torches);
-                }
-            }
         }
         Mod.Logger.Info($"{Prefix} arena built at {left},{bottom}");
     }
