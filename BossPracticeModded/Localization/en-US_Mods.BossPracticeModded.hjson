@@ -122,7 +122,7 @@ Command: {
 
 Configs: {
 	BossPracticeConfig: {
-		DisplayName: Boss Practice
+		DisplayName: Practice Settings
 
 		AutoRespawn: {
 			Label: Respawn the boss after an attempt
@@ -141,7 +141,7 @@ Configs: {
 	}
 
 	BossPracticeClientConfig: {
-		DisplayName: Boss Practice (this player)
+		DisplayName: Your Practice Settings
 
 		ChatLines: {
 			Label: Chat line after each attempt
