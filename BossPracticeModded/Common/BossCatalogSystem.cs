@@ -201,11 +201,17 @@ public class BossCatalogSystem : ModSystem
         return lifeMax > 0;
     }
 
-    /// <summary>A killed counted part: the fight then ends as cleared once nothing counted is left.</summary>
+    /// <summary>The kill of the last living counted part marks the fight as cleared; a part that despawns does not.</summary>
     public void NoteKilled(NPC npc)
     {
-        if (IsMember(npc, requireActive: false))
-            KillSeen = true;
+        if (!IsMember(npc, requireActive: false))
+            return;
+        foreach (NPC other in Main.npc)
+        {
+            if (other.whoAmI != npc.whoAmI && other.life > 0 && IsMember(other))
+                return;
+        }
+        KillSeen = true;
     }
 
     public void BeginAttempt(BossEntry entry, int percent, bool phaseMode)

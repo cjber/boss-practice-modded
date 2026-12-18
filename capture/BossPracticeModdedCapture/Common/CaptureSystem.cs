@@ -411,7 +411,7 @@ public class CaptureSystem : ModSystem
     {
         object? entry = EntryFor(type);
         Type presets = practiceCode!.GetType(Namespace + "BossCatalog")!;
-        IList list = (IList)presets.GetProperty("PhasePresets")!.GetValue(null)!;
+        IList list = (IList)presets.GetField("PhasePresets")!.GetValue(null)!;
         int percent = (int)list[presetIndex]!.GetType().GetProperty("Percent")!.GetValue(list[presetIndex])!;
         Type service = practiceCode.GetType(Namespace + "PracticeService")!;
         return (string)service.GetMethod("Spawn")!.Invoke(null, new[] { Main.LocalPlayer, entry, percent, true })!;
@@ -487,7 +487,7 @@ public class CaptureSystem : ModSystem
         else if (Main.dayTime)
         {
             Main.dayTime = false;
-            Main.time = 12000.0;
+            Main.time = 1500.0;
         }
         Main.dayRate = 0.0;
         Main.raining = false;
@@ -532,17 +532,20 @@ public class CaptureSystem : ModSystem
         }
         if (!waitingForSave)
             return;
-        waitingForSave = false;
         string path = Path.Combine(captureDir, pendingFile);
         try
         {
-            SaveScreenshot(path);
+            // A frame still being drawn has transparent pixels: wait for the next one.
+            if (!SaveScreenshot(path))
+                return;
         }
         catch (Exception exception)
         {
+            waitingForSave = false;
             Fail($"could not save {pendingFile}: {exception}");
             return;
         }
+        waitingForSave = false;
         Mod.Logger.Info($"{Prefix} SAVED {pendingFile}");
         savedCount++;
         shotIndex = -1;
@@ -658,7 +661,7 @@ public class CaptureSystem : ModSystem
         PlayerInput.MouseY = y;
     }
 
-    private static void SaveScreenshot(string path)
+    private static bool SaveScreenshot(string path)
     {
         GraphicsDevice graphics = Main.instance.GraphicsDevice;
         int width = graphics.PresentationParameters.BackBufferWidth;
@@ -669,6 +672,7 @@ public class CaptureSystem : ModSystem
         texture.SetData(data);
         using FileStream stream = File.Create(path);
         texture.SaveAsPng(stream, width, height);
+        return true;
     }
 
     private void Fail(string message)

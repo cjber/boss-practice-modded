@@ -30,7 +30,7 @@ Eye of Cthulhu spawned above the player at the Phase 2 preset, with the spawn me
 
 The active boss panel shows the running attempt timer. The best time comes from an earlier clear.
 
-![Searching the boss list for skeletron](docs/screenshots/search.png)
+![Searching the boss list for "skel" shows Skeletron once, next to Skeletron Prime](docs/screenshots/search.png)
 
 Searching narrows the list as you type. Skeletron is one entry, whichever of its parts you fight.
 
@@ -57,11 +57,11 @@ Searching narrows the list as you type. Skeletron is one entry, whichever of its
 
 ![Boss Practice Modded config page](docs/screenshots/config.png)
 
-Settings for auto respawn, arena cleanup and chat lines.
+Settings for auto respawn, the respawn delay and clearing other enemies.
 
 ## Records
 
-Records are saved in your character, per boss and per starting phase, so they follow the character between worlds. A run from a custom health percent counts as an attempt but has no best time. In multiplayer, the server works out the result and sends it to the player the boss was spawned for. That player's game saves the record and prints the chat lines, and the `/practice records` commands read only your own character. Turn the chat lines off in the client config. Removing the mod leaves your character loadable.
+Records are saved in your character, per boss and per starting phase, so they follow the character between worlds. A run from a custom health percent counts as an attempt but has no best time. In multiplayer, the server works out the result and sends it to the player the boss was spawned for. That player's game saves the record and prints the chat lines, and the `/practice records` commands read only your own character. Turn the chat lines off in the client config. Jumping the active boss to another phase starts a new attempt from that phase. Removing the mod leaves your character loadable.
 
 ## Compatibility
 

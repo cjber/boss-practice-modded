@@ -13,7 +13,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
-- Bosses made of several parts are one menu entry and one fight. The Twins spawn as both eyes, and phase presets and jumps act on the whole encounter's health.
+- Bosses made of several parts are one menu entry and one fight. The Twins spawn as both eyes, and phase presets and jumps act on the whole encounter's health. A jump starts a new attempt from the chosen phase.
 - Bosses with no phases, such as the Eater of Worlds, offer full health only and say why.
 - The Wall of Flesh only spawns in the Underworld and says so elsewhere.
 - Spawned minions, parts and event bosses drop no loot and set no flags, and are removed when the fight ends.

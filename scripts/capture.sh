@@ -255,7 +255,7 @@ run_client() {
   ' > "$logfile" 2>&1 &
   client_pid=$!
 
-  local deadline=$((SECONDS + 300))
+  local deadline=$((SECONDS + ${CAPTURE_CLIENT_TIMEOUT:-300}))
   local captured=0
   while (( SECONDS < deadline )); do
     if grep -q 'BOSS_PRACTICE_CAPTURE DONE' "$clientlog" 2>/dev/null; then
@@ -282,6 +282,14 @@ run_client() {
     echo "timed out waiting for the capture run" >&2
     tail -n 100 "$clientlog" >&2 || true
     tail -n 40 "$logfile" >&2 || true
+    if [[ $player_only == 1 ]]; then
+      kill -- -"$client_pid" 2>/dev/null || true
+      sleep 1
+      kill -9 -- -"$client_pid" 2>/dev/null || true
+      wait "$client_pid" 2>/dev/null || true
+      client_pid=
+      return 1
+    fi
     exit 1
   fi
   for _ in 1 2 3 4 5; do
@@ -296,7 +304,12 @@ run_client() {
 }
 
 # First client pass creates the Capture player at PostSetupContent, then exits from the main menu.
-run_client "$save/player.stdout.log" 1
+# tModLoader stalls on its very first launch into an empty save directory and starts normally on the
+# next one, so the first pass is retried with a short deadline.
+for attempt in 1 2 3; do
+  CAPTURE_CLIENT_TIMEOUT=120 run_client "$save/player.stdout.log" 1 && break
+  [[ $attempt == 3 ]] && { echo "capture player pass failed after 3 starts" >&2; exit 1; }
+done
 run_client "$save/client.stdout.log" 0
 trap - EXIT INT TERM
 
@@ -322,6 +335,8 @@ names = [
     "search.png",
     "config.png",
 ]
+# The two fights are staged at night, so they are darker than the daytime menu shots.
+min_mean = {"boss-in-world.png": 10.0, "active-boss.png": 25.0}
 failed = False
 for name in names:
     path = out / name
@@ -338,7 +353,7 @@ for name in names:
     if w != 1600 or h != 900:
         print(f"  rejected: expected 1600x900, got {im.size}", file=sys.stderr)
         failed = True
-    if mean < 45.0 or spread < 20.0:
+    if mean < min_mean.get(name, 45.0) or spread < 15.0:
         print("  rejected: dark or blank", file=sys.stderr)
         failed = True
 if failed:

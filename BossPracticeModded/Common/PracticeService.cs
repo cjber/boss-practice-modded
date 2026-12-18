@@ -144,6 +144,9 @@ public static class PracticeService
         int clampedPercent = BossCatalog.ClampPercent(percent);
         ApplyHealth(clampedPercent, phaseMode);
         system.Session.UpdatePreset(clampedPercent, phaseMode);
+        // A jump starts a new attempt, so a best time is always filed under the phase the clear began from.
+        system.BeginAttempt(entry, clampedPercent, phaseMode);
+        PracticeNet.BroadcastState();
         return Msg("Messages.Jumped", entry.Name, HealthPercent(system, clampedPercent));
     }
 

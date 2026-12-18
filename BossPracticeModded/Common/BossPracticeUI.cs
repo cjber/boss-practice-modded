@@ -446,7 +446,7 @@ public class BossPracticeUI : UIState
         despawn.OnLeftClick += (_, _) => ClearActive();
         detail.Append(despawn);
 
-        detail.Append(Label(L("UI.RecordsTitle", entry.Name), 0.76f, 2f, 454f, new Color(214, 224, 244)));
+        detail.Append(Label(L("UI.RecordsTitle"), 0.76f, 2f, 454f, new Color(214, 224, 244)));
         var reset = new UiButton(L("UI.ResetRecord"), 0.66f)
         {
             HAlign = 1f,

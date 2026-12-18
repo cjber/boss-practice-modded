@@ -13,3 +13,4 @@ tests/obj/
 .build/
 .cache/
 .dotnet-home/
+capture/*/Localization/
