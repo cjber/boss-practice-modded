@@ -535,7 +535,7 @@ public class CaptureSystem : ModSystem
                 continue;
             npc.velocity = Vector2.Zero;
             // The menu shot's panel covers the middle, so its boss sits to the right of the panel.
-            npc.Center = player.Center + (shotIndex == ShotActive ? new Vector2(325f, -123f) : new Vector2(110f, -150f));
+            npc.Center = player.Center + (shotIndex == ShotActive ? new Vector2(285f, -123f) : new Vector2(110f, -150f));
             npc.timeLeft = 600;
         }
     }
