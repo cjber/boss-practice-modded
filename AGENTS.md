@@ -8,6 +8,8 @@ tModLoader (Terraria) mod that opens a searchable in-game menu for spawning any 
 - Gate: `scripts/gate.sh` (whitespace format check, `dotnet run --project tests`, mod build into `.tml-save/`, package to `dist/boss-practice-modded.tmod`). Fails when tModLoader is missing.
 - Tests only: `dotnet run --project tests`.
 - Load smoke: `scripts/smoke.sh` after the gate (headless server on a small world, running the `BOSS_PRACTICE_TEST=1` checks in `BossPracticeTestSystem`).
+- Capture: `flock <lock> scripts/capture.sh .` rebuilds `docs/screenshots/` from a vanilla world with the `capture/BossPracticeModdedCapture` client helper (Steam tModLoader, Xvfb, muted). The helper is test-only and never packaged.
+- Icon: `python3 scripts/draw_icon.py` redraws the pixel icon at 80, 30 and 400 px.
 - Release: push a signed `vX.Y.Z` tag on `main` matching `BossPracticeModded/build.txt`; `release.yml` builds with the pinned tModLoader and attaches the `.tmod` and CHANGELOG notes to the GitHub release. Publish to the Steam Workshop from tModLoader's Mod Sources menu.
 
 ## Conventions
@@ -15,6 +17,7 @@ tModLoader (Terraria) mod that opens a searchable in-game menu for spawning any 
 - Keep Terraria-free logic in `BossPracticeModded/Common/BossCatalog.cs` and test it in `tests/Program.cs`.
 - User-facing text lives in `BossPracticeModded/Localization/*.hjson`.
 - The mod build writes to the repo-local `.tml-save/`, never to your own tModLoader data.
+- Attempt and record rules are Terraria-free in `BossPracticeModded/Common/PracticeRecords.cs`; records save per player through `BossPracticePlayer` SaveData/LoadData.
 - Practice spawns are tracked server-side so they leave no loot and set no boss flags; `PracticeGlobalNpc.PreKill` returns false for them.
 
 ## Standards

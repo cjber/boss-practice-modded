@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Terraria;
+using Terraria.GameContent;
 using Terraria.GameContent.UI.Elements;
 using Terraria.ID;
 using Terraria.Localization;
@@ -16,6 +18,8 @@ public class UiButton : UITextPanel<string>
     public Color HoverColor { get; set; } = new Color(72, 106, 174) * 0.97f;
     public Color SelectedColor { get; set; } = new Color(52, 112, 84) * 0.97f;
     public bool IsSelected { get; set; }
+    public bool Disabled { get; set; }
+    private bool textCentred;
 
     public UiButton(string text, float scale = 0.76f) : base(text, scale)
     {
@@ -30,8 +34,25 @@ public class UiButton : UITextPanel<string>
 
     public override void Update(GameTime gameTime)
     {
-        BackgroundColor = IsSelected ? SelectedColor : (IsMouseHovering ? HoverColor : BaseColor);
+        // UITextPanel draws its text at the top of the padded area. Once the button has its laid-out height
+        // (not before: it is zero until the first Recalculate), pad the top once to centre the text.
+        float height = GetDimensions().Height;
+        if (!textCentred && height > 0f)
+        {
+            textCentred = true;
+            float lineHeight = FontAssets.MouseText.Value.MeasureString("Ag").Y * TextScale;
+            PaddingTop = Math.Max(0f, (height - lineHeight) / 2f + 2f * TextScale);
+            Recalculate();
+        }
+        BackgroundColor = Disabled ? new Color(52, 56, 70) * 0.9f : IsSelected ? SelectedColor : (IsMouseHovering ? HoverColor : BaseColor);
+        TextColor = Disabled ? new Color(130, 136, 150) : Color.White;
         base.Update(gameTime);
+    }
+
+    public override void LeftClick(UIMouseEvent evt)
+    {
+        if (!Disabled)
+            base.LeftClick(evt);
     }
 }
 
@@ -57,6 +78,11 @@ public class BossPracticeUI : UIState
     private UIText statusText = null!;
     private UIText activeName = null!;
     private UIText activeHealth = null!;
+    private UIText activeTimer = null!;
+    private UIText jumpLabel = null!;
+    private UIText recordSummary = null!;
+    private UIText recordBest = null!;
+    private readonly List<UiButton> jumpButtons = new();
 
     private BossEntry? selected;
     private int selectedPhase;
@@ -336,38 +362,13 @@ public class BossPracticeUI : UIState
         }
 
         BossEntry entry = selected;
-        var nameText = new UIText(entry.Name, 1.0f)
-        {
-            Left = new StyleDimension(2f, 0f),
-            Top = new StyleDimension(2f, 0f),
-            Width = new StyleDimension(0f, 1f),
-            TextOriginX = 0f,
-            TextColor = new Color(255, 228, 160),
-        };
-        detail.Append(nameText);
+        bool phases = entry.Rule.Phases;
+        if (!phases)
+            selectedPhase = 0;
 
-        string sourceLine = entry.IsVanilla
-            ? L("UI.SourceVanilla")
-            : L("UI.SourceMod", entry.SourceDisplay);
-        var sourceText = new UIText(sourceLine, 0.7f)
-        {
-            Left = new StyleDimension(3f, 0f),
-            Top = new StyleDimension(30f, 0f),
-            Width = new StyleDimension(0f, 1f),
-            TextOriginX = 0f,
-            TextColor = new Color(156, 180, 220),
-        };
-        detail.Append(sourceText);
-
-        var phaseLabel = new UIText(L("UI.StartPhase"), 0.76f)
-        {
-            Left = new StyleDimension(2f, 0f),
-            Top = new StyleDimension(60f, 0f),
-            Width = new StyleDimension(0f, 1f),
-            TextOriginX = 0f,
-            TextColor = new Color(214, 224, 244),
-        };
-        detail.Append(phaseLabel);
+        detail.Append(Label(entry.Name, 1.0f, 2f, 2f, new Color(255, 228, 160)));
+        detail.Append(Label(entry.IsVanilla ? L("UI.SourceVanilla") : L("UI.SourceMod", entry.SourceDisplay), 0.7f, 3f, 30f, new Color(156, 180, 220)));
+        detail.Append(Label(L("UI.StartPhase"), 0.76f, 2f, 56f, new Color(214, 224, 244)));
 
         const float gap = 8f;
         float buttonWidth = (DetailInnerWidth - gap * 3f) / 4f;
@@ -378,10 +379,11 @@ public class BossPracticeUI : UIState
             var button = new UiButton(PresetLabel(preset), 0.66f)
             {
                 Left = new StyleDimension(i * (buttonWidth + gap), 0f),
-                Top = new StyleDimension(84f, 0f),
+                Top = new StyleDimension(78f, 0f),
                 Width = new StyleDimension(buttonWidth, 0f),
                 Height = new StyleDimension(42f, 0f),
                 IsSelected = i == selectedPhase,
+                Disabled = !phases && i > 0,
             };
             button.OnLeftClick += (_, _) =>
             {
@@ -392,25 +394,19 @@ public class BossPracticeUI : UIState
         }
 
         PhasePreset current = BossCatalog.PhasePresets[selectedPhase];
-        string info = current.Percent >= 100
-            ? L("UI.PhaseFullInfo")
-            : L("UI.PhaseBelowInfo", L("UI." + current.Key), current.Percent);
-        var phaseInfo = new UIText(info, 0.7f)
-        {
-            Left = new StyleDimension(2f, 0f),
-            Top = new StyleDimension(132f, 0f),
-            Width = new StyleDimension(0f, 1f),
-            TextOriginX = 0f,
-            TextColor = new Color(178, 196, 228),
-        };
-        detail.Append(phaseInfo);
+        string info = !phases
+            ? L("UI.NoPhasesInfo", entry.Name)
+            : current.Percent >= 100
+                ? L("UI.PhaseFullInfo")
+                : L("UI.PhaseBelowInfo", L("UI." + current.Key), current.Percent);
+        detail.Append(Label(info, 0.7f, 2f, 126f, new Color(178, 196, 228)));
 
         var spawn = new UiButton(L("UI.Spawn"), 0.84f)
         {
             HAlign = 0.5f,
-            Top = new StyleDimension(168f, 0f),
+            Top = new StyleDimension(154f, 0f),
             Width = new StyleDimension(220f, 0f),
-            Height = new StyleDimension(46f, 0f),
+            Height = new StyleDimension(44f, 0f),
             BaseColor = new Color(43, 114, 86) * 0.96f,
             HoverColor = new Color(58, 148, 110) * 0.98f,
             SelectedColor = new Color(58, 148, 110) * 0.98f,
@@ -419,56 +415,20 @@ public class BossPracticeUI : UIState
         spawn.OnLeftClick += (_, _) => SpawnSelected();
         detail.Append(spawn);
 
-        statusText = new UIText(status, 0.68f)
-        {
-            Left = new StyleDimension(2f, 0f),
-            Top = new StyleDimension(224f, 0f),
-            Width = new StyleDimension(0f, 1f),
-            TextOriginX = 0f,
-            TextColor = new Color(255, 226, 150),
-        };
+        statusText = Label(status, 0.68f, 2f, 204f, new Color(255, 226, 150));
         detail.Append(statusText);
 
-        var activeLabel = new UIText(L("UI.ActiveTitle"), 0.76f)
-        {
-            Left = new StyleDimension(2f, 0f),
-            Top = new StyleDimension(274f, 0f),
-            Width = new StyleDimension(0f, 1f),
-            TextOriginX = 0f,
-            TextColor = new Color(214, 224, 244),
-        };
-        detail.Append(activeLabel);
-
-        activeName = new UIText("", 0.82f)
-        {
-            Left = new StyleDimension(3f, 0f),
-            Top = new StyleDimension(302f, 0f),
-            Width = new StyleDimension(0f, 1f),
-            TextOriginX = 0f,
-            TextColor = Color.White,
-        };
+        detail.Append(Label(L("UI.ActiveTitle"), 0.76f, 2f, 238f, new Color(214, 224, 244)));
+        activeName = Label("", 0.82f, 3f, 262f, Color.White);
         detail.Append(activeName);
-
-        activeHealth = new UIText("", 0.68f)
-        {
-            Left = new StyleDimension(3f, 0f),
-            Top = new StyleDimension(328f, 0f),
-            Width = new StyleDimension(0f, 1f),
-            TextOriginX = 0f,
-            TextColor = new Color(170, 190, 220),
-        };
+        activeHealth = Label("", 0.68f, 3f, 286f, new Color(170, 190, 220));
         detail.Append(activeHealth);
+        activeTimer = Label("", 0.68f, 3f, 308f, new Color(255, 226, 150));
+        detail.Append(activeTimer);
 
-        var jumpLabel = new UIText(L("UI.JumpLabel"), 0.68f)
-        {
-            Left = new StyleDimension(2f, 0f),
-            Top = new StyleDimension(366f, 0f),
-            Width = new StyleDimension(0f, 1f),
-            TextOriginX = 0f,
-            TextColor = new Color(180, 198, 228),
-        };
+        jumpLabel = Label(L("UI.JumpLabel"), 0.68f, 2f, 338f, new Color(180, 198, 228));
         detail.Append(jumpLabel);
-
+        jumpButtons.Clear();
         for (int i = 0; i < BossCatalog.PhasePresets.Count; i++)
         {
             int index = i;
@@ -476,20 +436,21 @@ public class BossPracticeUI : UIState
             var jump = new UiButton(PresetLabel(preset), 0.66f)
             {
                 Left = new StyleDimension(i * (buttonWidth + gap), 0f),
-                Top = new StyleDimension(390f, 0f),
+                Top = new StyleDimension(360f, 0f),
                 Width = new StyleDimension(buttonWidth, 0f),
-                Height = new StyleDimension(38f, 0f),
+                Height = new StyleDimension(36f, 0f),
             };
             jump.OnLeftClick += (_, _) => JumpActive(index);
+            jumpButtons.Add(jump);
             detail.Append(jump);
         }
 
         var despawn = new UiButton(L("UI.Despawn"), 0.78f)
         {
             HAlign = 0.5f,
-            Top = new StyleDimension(442f, 0f),
+            Top = new StyleDimension(404f, 0f),
             Width = new StyleDimension(180f, 0f),
-            Height = new StyleDimension(40f, 0f),
+            Height = new StyleDimension(38f, 0f),
             BaseColor = new Color(118, 52, 58) * 0.95f,
             HoverColor = new Color(158, 70, 76) * 0.98f,
             SelectedColor = new Color(158, 70, 76) * 0.98f,
@@ -498,19 +459,60 @@ public class BossPracticeUI : UIState
         despawn.OnLeftClick += (_, _) => ClearActive();
         detail.Append(despawn);
 
+        detail.Append(Label(L("UI.RecordsTitle"), 0.76f, 2f, 454f, new Color(214, 224, 244)));
+        var reset = new UiButton(L("UI.ResetRecord"), 0.66f)
+        {
+            HAlign = 1f,
+            Top = new StyleDimension(450f, 0f),
+            Width = new StyleDimension(150f, 0f),
+            Height = new StyleDimension(28f, 0f),
+        };
+        reset.OnLeftClick += (_, _) => ResetSelectedRecord();
+        detail.Append(reset);
+        recordSummary = Label("", 0.68f, 3f, 482f, new Color(170, 190, 220));
+        detail.Append(recordSummary);
+        recordBest = Label("", 0.68f, 3f, 504f, new Color(255, 226, 150));
+        detail.Append(recordBest);
+
         RefreshActiveTexts();
         detail.Recalculate();
+    }
+
+    private static UIText Label(string text, float scale, float left, float top, Color color) => new(text, scale)
+    {
+        Left = new StyleDimension(left, 0f),
+        Top = new StyleDimension(top, 0f),
+        Width = new StyleDimension(0f, 1f),
+        TextOriginX = 0f,
+        TextColor = color,
+    };
+
+    private PracticeRecords LocalRecords => Main.LocalPlayer.GetModPlayer<BossPracticePlayer>().Records;
+
+    private void ResetSelectedRecord()
+    {
+        if (selected == null)
+            return;
+        SetStatus(LocalRecords.Reset(selected.Key) ? L("Command.RecordReset", selected.Name) : L("Command.RecordNone", selected.Name));
+        RefreshActiveTexts();
     }
 
     private void RefreshActiveTexts()
     {
         if (activeName == null || activeHealth == null)
             return;
-        if (catalog.TryGetActive(out NPC npc, out BossEntry entry))
+        bool noPhases = false;
+        if (catalog.TryGetActive(out _, out BossEntry entry))
         {
+            noPhases = !entry.Rule.Phases;
             activeName.SetText(entry.Name);
             activeName.TextColor = new Color(255, 228, 160);
-            activeHealth.SetText(L("UI.ActiveHealth", npc.life, npc.lifeMax, BossCatalog.PercentOf(npc.life, npc.lifeMax)));
+            if (catalog.TryGetEncounterHealth(out long life, out long lifeMax))
+            {
+                int percent = BossCatalog.PercentOf((int)System.Math.Min(life, int.MaxValue), (int)System.Math.Min(lifeMax, int.MaxValue));
+                activeHealth.SetText(L("UI.ActiveHealth", life, lifeMax, percent));
+            }
+            activeTimer.SetText(ActiveTimerText(entry));
         }
         else if (catalog.TryGetRespawnInfo(out BossEntry respawnEntry, out int percent, out bool phaseMode))
         {
@@ -519,13 +521,55 @@ public class BossPracticeUI : UIState
             activeHealth.SetText(phaseMode
                 ? L("UI.RespawningBelow", percent)
                 : L("UI.RespawningAt", percent));
+            activeTimer.SetText("");
         }
         else
         {
             activeName.SetText(L("UI.NoActiveBoss"));
             activeName.TextColor = new Color(170, 185, 210);
             activeHealth.SetText("");
+            activeTimer.SetText("");
         }
+
+        jumpLabel.SetText(noPhases ? L("UI.NoPhasesJump") : L("UI.JumpLabel"));
+        foreach (UiButton jump in jumpButtons)
+            jump.Disabled = noPhases;
+        RefreshRecordTexts();
+    }
+
+    private string ActiveTimerText(BossEntry entry)
+    {
+        BossRecord? record = LocalRecords.Get(entry.Key);
+        int best = record == null ? 0 : PracticeRecords.BestFor(record, catalog.AttemptStartKey);
+        string bestText = best > 0 ? PracticeTime.Format(best) : L("UI.NoBest");
+        if (catalog.AttemptRunning)
+        {
+            int attempt = (record?.Attempts ?? 0) + 1;
+            return L("UI.ActiveTimer", attempt, PracticeTime.Format(catalog.AttemptTicks), bestText);
+        }
+        return L("UI.ActiveTimerOver", PracticeTime.Format(catalog.AttemptTicks), bestText);
+    }
+
+    private void RefreshRecordTexts()
+    {
+        if (recordSummary == null || selected == null)
+            return;
+        BossRecord? record = LocalRecords.Get(selected.Key);
+        if (record == null)
+        {
+            recordSummary.SetText(L("UI.RecordsNone"));
+            recordBest.SetText("");
+            return;
+        }
+        recordSummary.SetText(L("UI.RecordsSummary", record.Attempts, record.Clears, record.Deaths));
+        var bests = new List<string>();
+        foreach (PhasePreset preset in BossCatalog.PhasePresets)
+        {
+            int best = PracticeRecords.BestFor(record, preset.Number);
+            if (best > 0)
+                bests.Add(L("UI.RecordsBestEntry", AttemptText.StartName(preset.Number), PracticeTime.Format(best)));
+        }
+        recordBest.SetText(bests.Count > 0 ? L("UI.RecordsBest", string.Join(", ", bests)) : L("UI.RecordsNoBest"));
     }
 
     private void SetStatus(string message)

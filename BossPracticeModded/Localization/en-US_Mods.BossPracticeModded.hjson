@@ -36,6 +36,32 @@ UI: {
 	JumpRequested: Asked the server to jump the active boss.
 	ClearRequested: Asked the server to despawn the practice boss.
 	NoActiveStatus: There is no active practice boss.
+	NoPhasesInfo: "{0} has no phases, so it always starts at full health."
+	NoPhasesJump: Phase jumps are off for this boss.
+	ActiveTimer: Attempt {0}: {1} (best {2})
+	ActiveTimerOver: Last attempt: {0} (best {1})
+	NoBest: none yet
+	RecordsTitle: Your records
+	ResetRecord: Reset records
+	RecordsNone: No attempts yet.
+	RecordsSummary: "{0} attempts, {1} cleared, {2} deaths"
+	RecordsBestEntry: "{0} {1}"
+	RecordsBest: Best: {0}
+	RecordsNoBest: No clears yet.
+}
+
+Bosses: {
+	TheTwins: The Twins
+	MoonLord: Moon Lord
+}
+
+Attempts: {
+	StartCustom: a custom start
+	Died: Died to {0} after {1}, starting from {2}.
+	Cleared: "{0} cleared from {1} in {2}, best {3}."
+	ClearedNewBest: "{0} cleared from {1} in {2}, a new best (was {3})."
+	ClearedFirst: "{0} cleared from {1} in {2}, your first best."
+	ClearedCustom: "{0} cleared from {1} in {2}."
 }
 
 Messages: {
@@ -46,10 +72,12 @@ Messages: {
 	Spawned: Spawned {0} at {1}% health.
 	Jumped: Jumped {0} to {1}% health.
 	Cleared: Practice boss despawned.
+	NeedsUnderworld: "{0} only spawns in the Underworld. Travel there first."
+	NoPhases: "{0} has no phases to start in. It can only start at full health."
 }
 
 Command: {
-	Usage: /practice list [mod] | /practice <boss> [health%] [phase <1-4>] | /practice phase <1-4> | /practice clear
+	Usage: /practice list [mod] | /practice <boss> [health%] [phase <1-4>] | /practice phase <1-4> | /practice clear | /practice records [boss] | /practice resetrecords [boss]
 	Description: Spawn a vanilla or modded boss at a chosen phase or health, jump its phase, or despawn it.
 	AllSources: all loaded bosses
 	ListHeader: Bosses matching '{0}' ({1}):
@@ -57,6 +85,12 @@ Command: {
 	ListEntryMod: "{0} ({1})"
 	ListMore: ... and {0} more.
 	LookupNotFound: No boss matches '{0}'. Try /practice list.
+	RecordLine: "{0}: {1} attempts, {2} cleared, {3} deaths"
+	RecordBest: "{0}: {1}"
+	RecordsNone: No records yet. Clear a practice boss to set one.
+	RecordNone: No records for {0} yet.
+	RecordsReset: Reset records for {0} bosses.
+	RecordReset: Reset records for {0}.
 	LookupAmbiguous: "'{0}' matches several bosses: {1}."
 
 	Errors: {
@@ -86,6 +120,15 @@ Configs: {
 		ClearOtherEnemies: {
 			Label: Clear other enemies
 			Tooltip: Remove hostile enemies when spawning or despawning a practice boss. Town NPCs, critters and target dummies stay.
+		}
+	}
+
+	BossPracticeClientConfig: {
+		DisplayName: Boss Practice (this player)
+
+		ChatLines: {
+			Label: Chat line after each attempt
+			Tooltip: Say in chat how each attempt went, with its time and your best.
 		}
 	}
 }

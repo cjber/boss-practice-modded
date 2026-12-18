@@ -8,6 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Program.cs" />
+    <Compile Include="../BossPracticeModded/Common/PracticeRecords.cs" />
     <Compile Include="../BossPracticeModded/Common/BossCatalog.cs" Link="BossCatalog.cs" />
   </ItemGroup>
 </Project>

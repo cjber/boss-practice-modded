@@ -1,6 +1,12 @@
 {
   "name": "Boss Practice Modded",
-  "summary": "Spawn any loaded boss, vanilla or modded, at a chosen starting phase or health and jump it to another phase while you fight.",
-  "categories": ["Tools", "Utility", "Gameplay"],
-  "game_versions": ["1.4.4"]
+  "summary": "Practise any boss from the phase you choose. Timed attempts, best times and phase jumps for every vanilla and modded boss.",
+  "categories": [
+    "Tools",
+    "Utility",
+    "Gameplay"
+  ],
+  "game_versions": [
+    "1.4.4"
+  ]
 }

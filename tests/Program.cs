@@ -194,5 +194,72 @@ Check("cancel stops the countdown but keeps the preset", !session.Waiting && ses
 session.Reset();
 Check("reset clears the preset and countdown", session.Last == null && !session.Waiting && session.TicksLeft == 0);
 
+// Encounters: one entry per fight, parts folded in.
+Check("Spazmatism and Moon Lord parts are parts, not bosses", EncounterRules.IsPart(126) && EncounterRules.IsPart(396) && EncounterRules.IsPart(397) && EncounterRules.IsPart(14) && EncounterRules.IsPart(135));
+Check("the Twins entry spawns both eyes", EncounterRules.Get(125).Companions.SequenceEqual(new[] { 126 }) && EncounterRules.Get(125).NameKey == "TheTwins");
+Check("the Twins fight includes both eyes", EncounterRules.Get(125).Includes(125, 126) && EncounterRules.Get(125).Includes(125, 125) && !EncounterRules.Get(125).Includes(125, 4));
+Check("the Moon Lord fight includes core, head and hands", EncounterRules.Get(398).Includes(398, 396) && EncounterRules.Get(398).Includes(398, 397) && EncounterRules.Get(398).NameKey == "MoonLord");
+Check("worms keep the fight alive through every segment but have no phases", EncounterRules.Get(13).Includes(13, 14) && EncounterRules.Get(13).Includes(13, 15) && !EncounterRules.Get(13).Phases);
+Check("The Destroyer fight includes its segments", EncounterRules.Get(134).Includes(134, 135) && EncounterRules.Get(134).Includes(134, 136) && EncounterRules.Get(134).Phases);
+Check("a plain boss is its own encounter with phases", EncounterRules.Get(50).Phases && EncounterRules.Get(50).Includes(50, 50) && !EncounterRules.Get(50).Includes(50, 4));
+Check("a modded boss uses the default rule", new BossEntry(2000, "Desert Wraith", "CalamityMod", "Calamity Mod").Rule.Phases);
+CheckEqual("the Wall of Flesh needs the Underworld", EncounterRules.Get(113).Requirement, SpawnRequirement.Underworld);
+Check("underworld sites need the player below the layer", !BossCatalog.SiteAllowed(SpawnRequirement.Underworld, 300, 1800) && BossCatalog.SiteAllowed(SpawnRequirement.Underworld, 1900, 1800) && BossCatalog.SiteAllowed(SpawnRequirement.None, 0, 1800));
+CheckEqual("an entry key defaults to source and type", new BossEntry(4, "Eye of Cthulhu", "Terraria", "Terraria").Key, "Terraria/4");
+CheckEqual("an entry key can be given", new BossEntry(4, "Eye of Cthulhu", "Terraria", "Terraria", "Terraria/EyeofCthulhu").Key, "Terraria/EyeofCthulhu");
+
+CheckEqual("full health starts at phase 1", BossCatalog.PhaseNumber(100, false), 1);
+CheckEqual("a phase preset in phase mode gives its number", BossCatalog.PhaseNumber(BossCatalog.PhasePresets[2].Percent, true), 3);
+CheckEqual("a custom health start has no phase", BossCatalog.PhaseNumber(BossCatalog.PhasePresets[2].Percent, false), 0);
+CheckEqual("an odd percent in phase mode has no phase", BossCatalog.PhaseNumber(37, true), 0);
+
+// Records.
+CheckEqual("ticks format as minutes, seconds and tenths", PracticeTime.Format(4994), "1:23.2");
+CheckEqual("short times format with a leading zero second", PracticeTime.Format(65), "0:01.0");
+CheckEqual("negative ticks format as zero", PracticeTime.Format(-5), "0:00.0");
+var attempt = new PracticeAttempt();
+Check("an idle stopwatch reports nothing", attempt.Finish(AttemptResult.Cleared) == null);
+attempt.Start("Terraria/4", 2);
+for (int i = 0; i < 90; i++)
+    attempt.Tick();
+AttemptReport? finished = attempt.Finish(AttemptResult.Cleared);
+Check("a stopwatch reports its boss, phase and time once", finished != null && finished.BossKey == "Terraria/4" && finished.StartKey == 2 && finished.Ticks == 90 && attempt.Finish(AttemptResult.Died) == null);
+attempt.Tick();
+CheckEqual("a stopped stopwatch stays put", attempt.Ticks, 90);
+
+var records = new PracticeRecords();
+RecordUpdate first = records.Apply(new AttemptReport("Terraria/4", 2, 3000, AttemptResult.Cleared));
+Check("a first clear is a new best with no previous", first.NewBest && first.PreviousBest == 0 && first.Best == 3000);
+RecordUpdate slower = records.Apply(new AttemptReport("Terraria/4", 2, 3500, AttemptResult.Cleared));
+Check("a slower clear keeps the best", !slower.NewBest && slower.PreviousBest == 3000 && slower.Best == 3000);
+RecordUpdate faster = records.Apply(new AttemptReport("Terraria/4", 2, 2800, AttemptResult.Cleared));
+Check("a faster clear replaces the best", faster.NewBest && faster.PreviousBest == 3000 && faster.Best == 2800);
+records.Apply(new AttemptReport("Terraria/4", 1, 4000, AttemptResult.Cleared));
+Check("bests are kept per start phase", PracticeRecords.BestFor(records.Get("Terraria/4")!, 1) == 4000 && PracticeRecords.BestFor(records.Get("Terraria/4")!, 2) == 2800);
+records.Apply(new AttemptReport("Terraria/4", 2, 500, AttemptResult.Died));
+records.Apply(new AttemptReport("Terraria/4", 2, 100, AttemptResult.Left));
+BossRecord eyeRecord = records.Get("Terraria/4")!;
+Check("deaths and left attempts count but never set a best", eyeRecord.Attempts == 6 && eyeRecord.Clears == 4 && eyeRecord.Deaths == 1 && PracticeRecords.BestFor(eyeRecord, 2) == 2800 && eyeRecord.LastResult == AttemptResult.Left);
+RecordUpdate custom = records.Apply(new AttemptReport("Terraria/50", 0, 900, AttemptResult.Cleared));
+Check("a custom health clear counts but has no best", !custom.NewBest && records.Get("Terraria/50")!.Clears == 1 && records.Get("Terraria/50")!.Best.Count == 0);
+Check("resetting one boss leaves the others", records.Reset("Terraria/4") && records.Get("Terraria/4") == null && records.Get("Terraria/50") != null && !records.Reset("Terraria/4"));
+CheckEqual("resetting everything reports how many", records.ResetAll(), 1);
+var damaged = new BossRecord { Attempts = -3, LastResult = (AttemptResult)9 };
+damaged.Best[0] = 100;
+damaged.Best[2] = -5;
+damaged.Best[3] = 200;
+records.Restore("Terraria/4", damaged);
+Check("a damaged save is sanitised on load", damaged.Attempts == 0 && damaged.LastResult == AttemptResult.Left && damaged.Best.Count == 1 && damaged.Best[3] == 200);
+records.Restore("", new BossRecord());
+CheckEqual("a record with no boss key is dropped", records.All.Count(), 1);
+
+// Records commands.
+PracticeRequest recordsAll = PracticeCommandParser.Parse(new[] { "records" });
+Check("records parses with no boss", recordsAll.Kind == PracticeRequestKind.Records && recordsAll.BossQuery == null);
+PracticeRequest recordsBoss = PracticeCommandParser.Parse(new[] { "records", "eye", "of", "cthulhu" });
+Check("records parses a boss name", recordsBoss.Kind == PracticeRequestKind.Records && recordsBoss.BossQuery == "eye of cthulhu");
+PracticeRequest resetAll = PracticeCommandParser.Parse(new[] { "resetrecords" });
+Check("resetrecords parses", resetAll.Kind == PracticeRequestKind.ResetRecords && resetAll.BossQuery == null);
+
 Console.WriteLine($"{passed} passed, {failures} failed");
 return failures == 0 ? 0 : 1;

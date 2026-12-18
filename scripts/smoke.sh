@@ -30,7 +30,18 @@ port=$((20000 + (RANDOM % 20000)))
 # tModLoader reads enabled.json from the mod path, so the save folder holds both.
 modpath=$save/Mods
 # Mod.Logger writes to tModLoader's own server.log, not to stdout.
+# Another server on this machine can hold server.log, so tModLoader then writes server2.log and so on: use the newest log this run wrote.
+start_marker=$save/smoke.start
+touch "$start_marker"
 tmllog=$tml/tModLoader-Logs/server.log
+find_tmllog() {
+  local candidate
+  for candidate in "$tml"/tModLoader-Logs/server*.log; do
+    if [[ $candidate -nt $start_marker ]] && grep -q 'BOSS_PRACTICE_TEST' "$candidate" 2>/dev/null; then
+      tmllog=$candidate
+    fi
+  done
+}
 ( cd "$tml" && exec env BOSS_PRACTICE_TEST=1 dotnet "$tml/tModLoader.dll" -server -nosteam -tmlsavedirectory "$save" -modpath "$modpath" -world "$save/Worlds/$world.wld" -autocreate 1 -worldname "$world" -port "$port" ) <&3 > "$log" 2>&1 &
 pid=$!
 cleanup() {
@@ -54,6 +65,7 @@ while (( SECONDS < deadline )); do
     exit 1
   fi
   if grep -q 'Server started' "$log" 2>/dev/null; then ready=1; fi
+  find_tmllog
   if grep -q 'BOSS_PRACTICE_TEST DONE' "$tmllog" 2>/dev/null; then tested=1; fi
   if (( ready && tested )); then break; fi
   sleep 1

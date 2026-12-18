@@ -1,1 +1,1 @@
-Spawn any loaded boss, vanilla or modded, at a chosen starting phase or health from a searchable in-game menu. Optional settings respawn the same boss after each attempt and clear other enemies. Practice bosses leave no loot, run no modded OnKill hooks and set no world flags.
+Practise any boss from the phase you choose. Press P, pick a vanilla or modded boss, start it at a phase or health, and keep your attempts and best times. Multi-part bosses are one fight, and practice drops no loot and sets no world flags.

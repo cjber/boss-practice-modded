@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Text;
 using Microsoft.Xna.Framework;
 using Terraria;
@@ -78,6 +79,37 @@ public class BossPracticeTestSystem : ModSystem
         "Command.Errors.BothPercentAndPhase",
         "Command.Errors.PercentRange",
         "Command.Errors.BossMissing",
+        "UI.NoPhasesInfo",
+        "UI.NoPhasesJump",
+        "UI.ActiveTimer",
+        "UI.ActiveTimerOver",
+        "UI.NoBest",
+        "UI.RecordsTitle",
+        "UI.ResetRecord",
+        "UI.RecordsNone",
+        "UI.RecordsSummary",
+        "UI.RecordsBestEntry",
+        "UI.RecordsBest",
+        "UI.RecordsNoBest",
+        "Bosses.TheTwins",
+        "Bosses.MoonLord",
+        "Attempts.StartCustom",
+        "Attempts.Died",
+        "Attempts.Cleared",
+        "Attempts.ClearedNewBest",
+        "Attempts.ClearedFirst",
+        "Attempts.ClearedCustom",
+        "Messages.NeedsUnderworld",
+        "Messages.NoPhases",
+        "Command.RecordLine",
+        "Command.RecordBest",
+        "Command.RecordsNone",
+        "Command.RecordNone",
+        "Command.RecordsReset",
+        "Command.RecordReset",
+        "Configs.BossPracticeClientConfig.DisplayName",
+        "Configs.BossPracticeClientConfig.ChatLines.Label",
+        "Configs.BossPracticeClientConfig.ChatLines.Tooltip",
         "Configs.BossPracticeConfig.DisplayName",
         "Configs.BossPracticeConfig.AutoRespawn.Label",
         "Configs.BossPracticeConfig.AutoRespawn.Tooltip",
@@ -87,6 +119,18 @@ public class BossPracticeTestSystem : ModSystem
         "Configs.BossPracticeConfig.ClearOtherEnemies.Tooltip",
     };
 
+    private int passed;
+    private int failed;
+
+    private void Check(string name, bool ok, string detail = "")
+    {
+        if (ok)
+            passed++;
+        else
+            failed++;
+        Mod.Logger.Info($"{Prefix} {(ok ? "PASS" : "FAIL")} {name}{(ok || detail.Length == 0 ? "" : ": " + detail)}");
+    }
+
     public override void OnWorldLoad()
     {
         if (Environment.GetEnvironmentVariable("BOSS_PRACTICE_TEST") != "1")
@@ -94,17 +138,8 @@ public class BossPracticeTestSystem : ModSystem
         if (Main.netMode == NetmodeID.MultiplayerClient)
             return;
 
-        int passed = 0;
-        int failed = 0;
-
-        void Check(string name, bool ok, string detail = "")
-        {
-            if (ok)
-                passed++;
-            else
-                failed++;
-            Mod.Logger.Info($"{Prefix} {(ok ? "PASS" : "FAIL")} {name}{(ok || detail.Length == 0 ? "" : ": " + detail)}");
-        }
+        passed = 0;
+        failed = 0;
 
         BossCatalogSystem system = BossCatalogSystem.Instance;
         Check("mod system loaded", system != null);
@@ -127,13 +162,13 @@ public class BossPracticeTestSystem : ModSystem
                 allBosses = false;
                 break;
             }
-            if (!sample.boss && !NPCID.Sets.ShouldBeCountedAsBoss[entry.Type])
+            if (!sample.boss && !NPCID.Sets.ShouldBeCountedAsBoss[entry.Type] && !EncounterRules.ExtraBosses.Contains(entry.Type))
             {
                 allBosses = false;
                 break;
             }
         }
-        Check("every catalog entry is a boss", allBosses);
+        Check("every catalog entry is a boss or a listed event boss", allBosses);
 
         foreach (string key in LocalisationKeys)
             Check("text " + key, IsLocalised("Mods.BossPracticeModded." + key));
@@ -147,8 +182,11 @@ public class BossPracticeTestSystem : ModSystem
             return;
         }
 
-        Player testPlayer = Main.player[0];
-        bool wasActive = testPlayer.active;
+        // A fresh player so it carries this mod's ModPlayer, which idle server slots do not.
+        Player originalPlayer = Main.player[0];
+        Player testPlayer = new();
+        Main.player[0] = testPlayer;
+        bool wasActive = false;
         testPlayer.active = true;
         testPlayer.dead = false;
         testPlayer.whoAmI = 0;
@@ -163,8 +201,7 @@ public class BossPracticeTestSystem : ModSystem
             && boss.life == BossCatalog.CalcStartLife(boss.lifeMax, 50, true);
         Check("spawns the selected boss under the phase threshold", spawned);
         Check("spawned boss targets the player who spawned it", spawned && boss.target == testPlayer.whoAmI);
-        PracticeGlobalNpc globalNpc = ModContent.GetInstance<PracticeGlobalNpc>();
-        Check("practice boss skips loot, OnKill and boss flags", spawned && globalNpc != null && !globalNpc.PreKill(boss));
+        Check("practice boss skips loot, OnKill and boss flags", spawned && !boss.GetGlobalNPC<PracticeGlobalNpc>().PreKill(boss));
 
         PracticeService.JumpToPhase(25, true);
         bool jumped = system.TryGetActive(out NPC afterJump, out _)
@@ -201,8 +238,9 @@ public class BossPracticeTestSystem : ModSystem
                 cleared = false;
         }
         Check("clear despawns the practice boss", cleared);
-        Check("a non-practice boss keeps normal death behaviour",
-            !spawned || globalNpc == null || globalNpc.PreKill(boss));
+        int plainIndex = NPC.NewNPC(new EntitySource_Misc("BossPracticeTest"), (int)testPlayer.Center.X, (int)testPlayer.Center.Y - 100, NPCID.GreenSlime);
+        Check("a non-practice NPC keeps normal death behaviour", Main.npc[plainIndex].GetGlobalNPC<PracticeGlobalNpc>().PreKill(Main.npc[plainIndex]));
+        Main.npc[plainIndex].active = false;
 
         PracticeService.Spawn(testPlayer, eye, 500, false);
         Check("out-of-range health clamps to full and is remembered",
@@ -318,10 +356,12 @@ public class BossPracticeTestSystem : ModSystem
 
         config.ClearOtherEnemies = true;
         config.AutoRespawn = false;
+        Vector2 surface = testPlayer.position;
         bool everyBossSpawned = true;
         string spawnFailure = "";
         foreach (BossEntry entry in system.Entries)
         {
+            testPlayer.position = entry.Rule.Requirement == SpawnRequirement.Underworld ? UnderworldPosition() : surface;
             string reply = PracticeService.Spawn(testPlayer, entry, 100, false);
             if (!system.TryGetActive(out NPC spawnedEntryNpc, out BossEntry spawnedEntry)
                 || spawnedEntryNpc.type != entry.Type
@@ -333,6 +373,7 @@ public class BossPracticeTestSystem : ModSystem
             }
         }
         PracticeService.Clear();
+        testPlayer.position = surface;
         config.ClearOtherEnemies = false;
         Check("every catalog boss spawns and becomes the active practice boss", everyBossSpawned, spawnFailure);
 
@@ -386,13 +427,275 @@ public class BossPracticeTestSystem : ModSystem
         Check("world unload clears the active boss and cancels pending respawns",
             unloaded && !system.TryGetActive(out _, out _));
 
+        RunEncounterChecks(system, config, testPlayer, surface);
+        RunRecordChecks(system, config, testPlayer, eye);
+
         config.AutoRespawn = false;
         config.RespawnDelaySeconds = 2;
         config.ClearOtherEnemies = false;
         testPlayer.dead = false;
         testPlayer.active = wasActive;
+        Main.player[0] = originalPlayer;
 
         Mod.Logger.Info($"{Prefix} DONE pass={passed} fail={failed}");
+    }
+
+    private static Vector2 UnderworldPosition() => new(Main.spawnTileX * 16f, (Main.UnderworldLayer + 10) * 16f);
+
+    private static int ActiveCount(params int[] types)
+    {
+        int count = 0;
+        foreach (NPC npc in Main.npc)
+        {
+            if (npc.active && Array.IndexOf(types, npc.type) >= 0)
+                count++;
+        }
+        return count;
+    }
+
+    private static int UntaggedCount(params int[] types)
+    {
+        int count = 0;
+        foreach (NPC npc in Main.npc)
+        {
+            if (npc.active && Array.IndexOf(types, npc.type) >= 0 && !npc.GetGlobalNPC<PracticeGlobalNpc>().Practice)
+                count++;
+        }
+        return count;
+    }
+
+    /// <summary>Idle server worlds do not tick, so run the AI by hand for the few ticks it takes bosses to spawn their parts.</summary>
+    private static void TickNpcs(int ticks)
+    {
+        for (int t = 0; t < ticks; t++)
+        {
+            for (int i = 0; i < Main.maxNPCs; i++)
+            {
+                if (Main.npc[i].active)
+                    Main.npc[i].UpdateNPC(i);
+            }
+        }
+    }
+
+    private static void Kill(NPC npc)
+    {
+        npc.life = 0;
+        npc.checkDead();
+    }
+
+    private void RunEncounterChecks(BossCatalogSystem system, BossPracticeConfig config, Player player, Vector2 surface)
+    {
+        config.AutoRespawn = false;
+        config.ClearOtherEnemies = false;
+        bool wasDay = Main.dayTime;
+        Main.dayTime = false;
+        Main.time = 1000;
+
+        // The Twins are one encounter that brings both eyes.
+        Check("the catalog lists Spazmatism and the Moon Lord parts inside their encounters, not as bosses",
+            !system.TryGetEntry(NPCID.Spazmatism, out _) && !system.TryGetEntry(NPCID.MoonLordHead, out _)
+            && !system.TryGetEntry(NPCID.MoonLordHand, out _));
+        bool twinsListed = system.TryGetEntry(NPCID.Retinazer, out BossEntry twins);
+        Check("The Twins are one entry with the name players know", twinsListed && twins.Name == Language.GetTextValue("Mods.BossPracticeModded.Bosses.TheTwins"));
+        if (twinsListed)
+        {
+            int phaseTwo = BossCatalog.PhasePresets[1].Percent;
+            PracticeService.Spawn(player, twins, phaseTwo, true);
+            NPC? retinazer = null;
+            NPC? spazmatism = null;
+            foreach (NPC npc in Main.npc)
+            {
+                if (npc.active && npc.type == NPCID.Retinazer)
+                    retinazer = npc;
+                if (npc.active && npc.type == NPCID.Spazmatism)
+                    spazmatism = npc;
+            }
+            Check("spawning The Twins brings both eyes, tagged as practice",
+                retinazer != null && spazmatism != null
+                && retinazer.GetGlobalNPC<PracticeGlobalNpc>().Practice && spazmatism.GetGlobalNPC<PracticeGlobalNpc>().Practice);
+            Check("both Twins start at the chosen phase health",
+                retinazer != null && spazmatism != null
+                && retinazer.life == BossCatalog.CalcStartLife(retinazer.lifeMax, phaseTwo, true)
+                && spazmatism.life == BossCatalog.CalcStartLife(spazmatism.lifeMax, phaseTwo, true));
+            PracticeService.JumpToPhase(25, true);
+            Check("a phase jump moves both Twins",
+                retinazer != null && spazmatism != null
+                && retinazer.life == BossCatalog.CalcStartLife(retinazer.lifeMax, 25, true)
+                && spazmatism.life == BossCatalog.CalcStartLife(spazmatism.lifeMax, 25, true));
+            if (retinazer != null && spazmatism != null)
+            {
+                Kill(retinazer);
+                system.PostUpdateEverything();
+                bool stillRunning = system.ActiveWhoAmI >= 0 && system.Attempt.Running && spazmatism.active;
+                Kill(spazmatism);
+                system.PostUpdateEverything();
+                BossRecord? twinsRecord = player.GetModPlayer<BossPracticePlayer>().Records.Get(twins.Key);
+                Check("killing one Twin does not end the fight, killing both clears it",
+                    stillRunning && system.ActiveWhoAmI < 0 && twinsRecord != null && twinsRecord.Clears >= 1);
+                Check("a practice kill of the Twins drops nothing and sets no flags", !NPC.downedMechBoss2 && !NPC.downedMechBoss1 && ItemsOnGround() == 0);
+            }
+            PracticeService.Clear();
+        }
+
+        // Every other multi-part fight: all parts are tagged, none escape the despawn.
+        CheckEncounter(system, player, NPCID.EaterofWorldsHead, "Eater of Worlds", NPCID.EaterofWorldsHead, NPCID.EaterofWorldsBody, NPCID.EaterofWorldsTail);
+        CheckEncounter(system, player, NPCID.TheDestroyer, "The Destroyer", NPCID.TheDestroyer, NPCID.TheDestroyerBody, NPCID.TheDestroyerTail, NPCID.Probe);
+        CheckEncounter(system, player, NPCID.SkeletronHead, "Skeletron", NPCID.SkeletronHead, NPCID.SkeletronHand);
+        CheckEncounter(system, player, NPCID.SkeletronPrime, "Skeletron Prime", NPCID.SkeletronPrime, NPCID.PrimeCannon, NPCID.PrimeLaser, NPCID.PrimeSaw, NPCID.PrimeVice);
+        CheckEncounter(system, player, NPCID.Golem, "Golem", NPCID.Golem, NPCID.GolemHead, NPCID.GolemFistLeft, NPCID.GolemFistRight, NPCID.GolemHeadFree);
+        CheckEncounter(system, player, NPCID.MoonLordCore, "Moon Lord", NPCID.MoonLordCore, NPCID.MoonLordHead, NPCID.MoonLordHand, NPCID.MoonLordLeechBlob);
+        CheckEncounter(system, player, NPCID.BrainofCthulhu, "Brain of Cthulhu", NPCID.BrainofCthulhu, NPCID.Creeper);
+        CheckEncounter(system, player, NPCID.CultistBoss, "Lunatic Cultist", NPCID.CultistBoss, NPCID.CultistBossClone);
+        CheckEncounter(system, player, NPCID.MartianSaucerCore, "Martian Saucer", NPCID.MartianSaucerCore, NPCID.MartianSaucerCannon, NPCID.MartianSaucerTurret, NPCID.MartianSaucer);
+        foreach (int type in EncounterRules.ExtraBosses)
+            Check("event boss " + type + " is in the catalog", system.TryGetEntry(type, out _));
+        CheckEncounter(system, player, NPCID.Pumpking, "Pumpkin Moon boss", NPCID.Pumpking, NPCID.PumpkingBlade);
+        CheckEncounter(system, player, NPCID.IceQueen, "Frost Moon boss", NPCID.IceQueen);
+        CheckEncounter(system, player, NPCID.LunarTowerSolar, "Solar Pillar", NPCID.LunarTowerSolar);
+
+        // The Wall of Flesh only spawns in the Underworld; elsewhere the player is told why.
+        bool wofListed = system.TryGetEntry(NPCID.WallofFlesh, out BossEntry wall);
+        if (wofListed)
+        {
+            player.position = surface;
+            string refusal = PracticeService.Spawn(player, wall, 100, false);
+            Check("Wall of Flesh refuses to spawn on the surface with a clear message",
+                ActiveCount(NPCID.WallofFlesh) == 0 && !system.TryGetActive(out _, out _)
+                && refusal == Language.GetTextValue("Mods.BossPracticeModded.Messages.NeedsUnderworld", wall.Name));
+            player.position = UnderworldPosition();
+            PracticeService.Spawn(player, wall, 100, false);
+            TickNpcs(3);
+            Check("Wall of Flesh spawns in the Underworld and every part is tagged",
+                ActiveCount(NPCID.WallofFlesh) == 1 && UntaggedCount(NPCID.WallofFlesh, NPCID.WallofFleshEye, NPCID.TheHungry, NPCID.TheHungryII, NPCID.LeechHead, NPCID.LeechBody, NPCID.LeechTail) == 0);
+            PracticeService.Clear();
+            Check("clearing the Wall of Flesh removes it and frees its index", ActiveCount(NPCID.WallofFlesh, NPCID.WallofFleshEye, NPCID.TheHungry, NPCID.TheHungryII) == 0 && Main.wofNPCIndex < 0);
+            player.position = surface;
+        }
+
+        // Worms have one shared pool, so phases make no sense there.
+        bool eowListed = system.TryGetEntry(NPCID.EaterofWorldsHead, out BossEntry eow);
+        if (eowListed)
+        {
+            string refusal = PracticeService.Spawn(player, eow, 50, true);
+            Check("Eater of Worlds refuses a phase start with a clear message",
+                !system.TryGetActive(out _, out _) && refusal == Language.GetTextValue("Mods.BossPracticeModded.Messages.NoPhases", eow.Name));
+        }
+
+        Main.dayTime = wasDay;
+        PracticeService.Clear();
+    }
+
+    private static int ItemsOnGround()
+    {
+        int count = 0;
+        foreach (Item item in Main.item)
+        {
+            if (item.active)
+                count++;
+        }
+        return count;
+    }
+
+    private void CheckEncounter(BossCatalogSystem system, Player player, int entryType, string name, params int[] family)
+    {
+        if (!system.TryGetEntry(entryType, out BossEntry entry))
+        {
+            Check(name + " is in the catalog", false);
+            return;
+        }
+        string reply = PracticeService.Spawn(player, entry, 100, false);
+        TickNpcs(5);
+        Check(name + " spawns", ActiveCount(entryType) >= 1, reply);
+        Check(name + ": every part it spawns is tagged as practice", UntaggedCount(family) == 0, "untagged=" + UntaggedCount(family));
+        PracticeService.Clear();
+        Check(name + ": despawn removes every part", ActiveCount(family) == 0, "left=" + ActiveCount(family));
+    }
+
+    private void RunRecordChecks(BossCatalogSystem system, BossPracticeConfig config, Player player, BossEntry eye)
+    {
+        config.AutoRespawn = false;
+        config.ClearOtherEnemies = false;
+        BossPracticePlayer practicePlayer = player.GetModPlayer<BossPracticePlayer>();
+        practicePlayer.Records.ResetAll();
+
+        // Kill timing: spawn at Phase 2, run 90 ticks, kill.
+        int phaseTwo = BossCatalog.PhasePresets[1].Percent;
+        PracticeService.Spawn(player, eye, phaseTwo, true);
+        for (int i = 0; i < 90; i++)
+            system.PostUpdateEverything();
+        bool running = system.Attempt.Running && system.Attempt.Ticks == 90 && system.Attempt.StartKey == 2;
+        if (system.TryGetActive(out NPC boss, out _))
+            Kill(boss);
+        system.PostUpdateEverything();
+        BossRecord? record = practicePlayer.Records.Get(eye.Key);
+        Check("a practice kill records its time, start phase and result",
+            running && record != null && record.Attempts == 1 && record.Clears == 1
+            && record.LastResult == AttemptResult.Cleared && record.LastTicks >= 90 && record.LastTicks <= 92
+            && PracticeRecords.BestFor(record, 2) == record.LastTicks && !system.Attempt.Running);
+        Check("a practice kill sets no boss flags", !NPC.downedBoss1);
+
+        // A death ends the attempt without a best time.
+        PracticeService.Spawn(player, eye, 100, false);
+        for (int i = 0; i < 30; i++)
+            system.PostUpdateEverything();
+        player.dead = true;
+        system.PostUpdateEverything();
+        player.dead = false;
+        record = practicePlayer.Records.Get(eye.Key);
+        Check("dying ends the attempt and counts a death",
+            record != null && record.Attempts == 2 && record.Deaths == 1 && record.LastResult == AttemptResult.Died
+            && PracticeRecords.BestFor(record, 1) == 0 && !system.Attempt.Running);
+
+        // Despawning mid-fight counts as an attempt left, with no chat line.
+        PracticeService.Clear();
+        PracticeService.Spawn(player, eye, 100, false);
+        PracticeService.Clear();
+        record = practicePlayer.Records.Get(eye.Key);
+        Check("despawning a fight counts it as left", record != null && record.Attempts == 3 && record.LastResult == AttemptResult.Left);
+
+        // Records survive a save and reload of the character.
+        var saved = new Terraria.ModLoader.IO.TagCompound();
+        practicePlayer.SaveData(saved);
+        using var stream = new MemoryStream();
+        Terraria.ModLoader.IO.TagIO.ToStream(saved, stream);
+        stream.Position = 0;
+        Terraria.ModLoader.IO.TagCompound loaded = Terraria.ModLoader.IO.TagIO.FromStream(stream);
+        int bestBefore = PracticeRecords.BestFor(record!, 2);
+        practicePlayer.Records.ResetAll();
+        practicePlayer.LoadData(loaded);
+        BossRecord? reloaded = practicePlayer.Records.Get(eye.Key);
+        Check("records save and load with the character",
+            reloaded != null && reloaded.Attempts == 3 && reloaded.Clears == 1 && reloaded.Deaths == 1 && PracticeRecords.BestFor(reloaded, 2) == bestBefore && bestBefore > 0);
+        practicePlayer.LoadData(new Terraria.ModLoader.IO.TagCompound());
+        Check("a character saved without the mod loads cleanly", practicePlayer.Records.Get(eye.Key) == null);
+
+        // Chat lines.
+        var report = new AttemptReport(eye.Key, 2, 5400, AttemptResult.Cleared);
+        string line = AttemptText.Line(eye.Name, report, new RecordUpdate(true, 4200, 5400));
+        Check("the clear line names the boss, phase, time and previous best",
+            line.Contains(eye.Name) && line.Contains("Phase 2") && line.Contains("1:30.0") && line.Contains("1:10.0"), line);
+
+        // State sync carries the attempt clock.
+        system.Attempt.Start(eye.Key, 3);
+        for (int i = 0; i < 120; i++)
+            system.Attempt.Tick();
+        system.ActiveWhoAmI = 3;
+        using (MemoryStream sync = new())
+        {
+            using (BinaryWriter writer = new(sync, Encoding.UTF8, leaveOpen: true))
+            {
+                system.NetSend(writer);
+                writer.Flush();
+            }
+            sync.Position = 0;
+            using BinaryReader reader = new(sync);
+            system.NetReceive(reader);
+        }
+        Check("the attempt clock syncs to clients",
+            system.ClientAttemptRunning && system.ClientAttemptTicks == 120 && system.ClientAttemptStartKey == 3);
+        system.Attempt.Reset();
+        system.ActiveWhoAmI = -1;
+        practicePlayer.Records.ResetAll();
     }
 
     private static bool IsLocalised(string key)
