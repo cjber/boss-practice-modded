@@ -157,7 +157,9 @@ public class CaptureSystem : ModSystem
 
         ApplyAmbientState();
         KeepPlayer(player);
-        KeepBoss(player);
+        // The fight shot lets the boss's own AI run; every other shot holds it still.
+        if (shotIndex != ShotWorld)
+            KeepBoss(player);
         timer++;
 
         switch (shotIndex)
@@ -245,9 +247,21 @@ public class CaptureSystem : ModSystem
             phase = 1;
             timer = 0;
         }
-        else if (phase == 1 && timer >= 70)
+        else if (phase == 1 && timer >= 40)
         {
-            RequestSave();
+            // Take the frame when the boss, in its own phase 2 dash, is close to the player.
+            Player player = Main.LocalPlayer;
+            bool close = false;
+            foreach (NPC npc in Main.npc)
+            {
+                if (npc.active && npc.boss && Vector2.Distance(npc.Center, player.Center) < 120f)
+                    close = true;
+            }
+            if (close || timer >= 1200)
+            {
+                Mod.Logger.Info($"{Prefix} fight shot saved after {timer} ticks, boss in range: {close}");
+                RequestSave();
+            }
         }
     }
 
@@ -635,6 +649,12 @@ public class CaptureSystem : ModSystem
         {
             for (int y = groundY; y <= bottom; y++)
                 SetTile(x, y, y == groundY ? TileID.Grass : y > groundY + 5 ? TileID.Stone : TileID.Dirt);
+        }
+        if (shotIndex == ShotWorld)
+        {
+            // A row of torches lights the arena so the fight reads at a glance.
+            for (int x = baseX - 20; x <= baseX + 20; x += 4)
+                SetTile(x, groundY - 1, TileID.Torches);
         }
         for (int x = left; x <= right; x++)
         {

@@ -22,9 +22,9 @@ To build from source you need the .NET 8 SDK. Run `scripts/gate.sh` and copy `di
 3. Choose a starting phase and click Spawn boss.
 4. Fight. The active boss panel shows health, the attempt timer and the phase-jump buttons.
 
-![Eye of Cthulhu spawned above the player at Phase 2 with the practice status in chat](docs/screenshots/boss-in-world.png)
+![Start any boss straight into its second phase: Eye of Cthulhu already in its toothy form at 49% health](docs/screenshots/boss-in-world.png)
 
-Eye of Cthulhu spawned above the player at the Phase 2 preset, with the spawn message in chat.
+Eye of Cthulhu spawned at the Phase 2 preset, already in its toothy form and at 49% health, with the spawn message in chat.
 
 ![Active boss panel showing the attempt timer and a saved best time](docs/screenshots/active-boss.png)
 

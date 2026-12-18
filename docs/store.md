@@ -5,7 +5,7 @@ Practise any Terraria boss from the phase you keep dying at. Press P, pick a bos
 ## Gallery
 
 - docs/screenshots/menu.png: The menu lists every loaded boss. Eye of Cthulhu is selected, with its phase presets and best times on the right.
-- docs/screenshots/boss-in-world.png: Eye of Cthulhu spawned above the player at the Phase 2 preset, with the spawn message in chat.
+- docs/screenshots/boss-in-world.png: Start any boss straight into its second phase: Eye of Cthulhu spawned at the Phase 2 preset, already in its toothy form, with the spawn message in chat.
 - docs/screenshots/active-boss.png: The active boss panel shows the running attempt timer. The best time comes from an earlier clear.
 - docs/screenshots/search.png: Searching narrows the list as you type. Skeletron is one entry, whichever of its parts you fight.
 - docs/screenshots/config.png: Settings for auto respawn, the respawn delay and clearing other enemies.

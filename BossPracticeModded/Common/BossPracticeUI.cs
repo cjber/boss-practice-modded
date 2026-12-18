@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Terraria;
+using Terraria.GameContent;
 using Terraria.GameContent.UI.Elements;
 using Terraria.ID;
 using Terraria.Localization;
@@ -17,6 +19,7 @@ public class UiButton : UITextPanel<string>
     public Color SelectedColor { get; set; } = new Color(52, 112, 84) * 0.97f;
     public bool IsSelected { get; set; }
     public bool Disabled { get; set; }
+    private bool textCentred;
 
     public UiButton(string text, float scale = 0.76f) : base(text, scale)
     {
@@ -31,6 +34,16 @@ public class UiButton : UITextPanel<string>
 
     public override void Update(GameTime gameTime)
     {
+        // UITextPanel draws its text at the top of the padded area. Once the button has its laid-out height
+        // (not before: it is zero until the first Recalculate), pad the top once to centre the text.
+        float height = GetDimensions().Height;
+        if (!textCentred && height > 0f)
+        {
+            textCentred = true;
+            float lineHeight = FontAssets.MouseText.Value.MeasureString("Ag").Y * TextScale;
+            PaddingTop = Math.Max(0f, (height - lineHeight) / 2f + 2f * TextScale);
+            Recalculate();
+        }
         BackgroundColor = Disabled ? new Color(52, 56, 70) * 0.9f : IsSelected ? SelectedColor : (IsMouseHovering ? HoverColor : BaseColor);
         TextColor = Disabled ? new Color(130, 136, 150) : Color.White;
         base.Update(gameTime);
