@@ -10,7 +10,7 @@ MEAN_MIN = 45.0
 MIN_BAND = 3.0
 
 
-def rejection(path: Path, name: str) -> str | None:
+def rejection(path: Path) -> str | None:
     if not path.is_file() or path.stat().st_size == 0:
         return "missing"
     im = Image.open(path).convert("RGB")
@@ -34,7 +34,7 @@ def main() -> None:
     out = Path(sys.argv[1])
     names = sys.argv[2].split(",") if len(sys.argv) > 2 and sys.argv[2] else NAMES
     for name in names:
-        reason = rejection(out / f"{name}.png", name)
+        reason = rejection(out / f"{name}.png")
         if reason:
             print(f"{name}: rejected, {reason}", file=sys.stderr)
             print(name)
