@@ -1,26 +1,27 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "2b5020a2e608693424261b502f30b3f484b3e199c53b0d47c5c81dbbeea3687c",
-  "source_commit": "ef87b025a87d47cdca4dfcf565e6abe38ad94b71",
+  "input_digest": "0c045bb985c224738e732f9e8da8f7a6383f6f135e50fdba5f0766048fab3558",
+  "digest_scheme": 3,
+  "source_commit": "9bf042b87787f8537dabbf3e9fa20e9ef9bab47e",
   "capture": {
     "script": "scripts/capture.sh",
     "where": "local",
-    "finished_at": "2026-12-18T03:50:36Z"
+    "finished_at": "2026-12-18T18:57:30Z"
   },
   "review": {
     "reviewer": "model:claude-sonnet-5-5",
-    "reviewed_at": "2026-12-18T03:50:46Z",
+    "reviewed_at": "2026-12-18T18:57:50Z",
     "coverage": {
       "verdict": "pass",
-      "note": "The gallery shows the menu with the phase presets, a boss spawned straight into phase 2, the active boss panel with timer and records, the search filter and the settings."
+      "note": "The gallery shows the spawned boss in the arena, the beacon, the menu with phase presets, the active boss panel with timer and records, the search filter and the settings."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/active-boss.png",
       "kind": "capture",
-      "sha256": "88fced2314ba0fd1393164372aa6dfb42757c4f8255e7f41982b741b24838353",
+      "sha256": "59db71188f5244c82d573fb33ae72f93901945ea008c436cfe8c5c913ef3127d",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -31,12 +32,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The active boss panel during a fight: health, attempt timer with best time, jump buttons and saved records."
+      "note": "The menu with an active practice boss: health, attempt timer with best time, jump buttons and records; the Eye of Cthulhu sits fully in frame right of the panel."
     },
     {
-      "path": "docs/screenshots/boss-in-world.png",
+      "path": "docs/screenshots/arena-fight.png",
       "kind": "capture",
-      "sha256": "33a4bc43c7fd34223b870f5d27a8055d78942f16cdf892776fff557af40c9d0d",
+      "sha256": "df8206ad343ea00f6e6b5d7c3d276851d21165cfdeebbb9432eadca0f0526fcb",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -47,12 +48,28 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Eye of Cthulhu in its phase 2 form mid-fight above the player at 49% health, boss bar and spawn line in chat, torch-lit arena at night."
+      "note": "Eye of Cthulhu at 49% health large above the player on a daylit platform arena with campfires and heart lanterns, boss bar and spawn line in chat, ground in the lower third."
+    },
+    {
+      "path": "docs/screenshots/beacon.png",
+      "kind": "capture",
+      "sha256": "a5a1837001615848644dae2e80e731fa549fe7b320978dc133c339e91989169f",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "The practice beacon placed beside the player in daylight with a torch, a platform with campfires above; subject centred and large. The dirt fades dark only in the bottom tenth."
     },
     {
       "path": "docs/screenshots/config.png",
       "kind": "capture",
-      "sha256": "67887c18c077f53974a57b6d33e92026fc320d50ef900f1360046da3ecd15894",
+      "sha256": "3c3638f03c2de4a8a2d20364e294407f331f0204cd3575a358a2e782812d4ac2",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -63,12 +80,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The mod settings for auto respawn, the respawn delay and clearing other enemies."
+      "note": "The mod config page with the respawn, delay and clear-enemies options in a readable panel over a lit scene."
     },
     {
       "path": "docs/screenshots/menu.png",
       "kind": "capture",
-      "sha256": "9408c30033753b92e1545c33b84aa686f40507a8f8bfb8b202110c22921a9a62",
+      "sha256": "c572269abab15485b1a16f5592dc3fbdf3632a8ffdd83cfc396631a7123329ec",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -79,12 +96,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The practice menu with Eye of Cthulhu selected and the Phase 2 start preset chosen."
+      "note": "The Boss Practice menu with the boss list, start phase presets, spawn and records over a lit forest scene; the ground fades dark in the bottom band below the panel."
     },
     {
       "path": "docs/screenshots/search.png",
       "kind": "capture",
-      "sha256": "231e26373dfcfde2355d1c5cbcc0c991d318a18b173552eedd0685f3270f9cbc",
+      "sha256": "5fedc8a1ae7ef5dc9aa3362515bc758e693cb51313caff8f75438a8d426db6b8",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -95,12 +112,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Searching the boss list for skel shows Skeletron and Skeletron Prime."
+      "note": "The search filter narrowing the list to Skeletron and Skeletron Prime with phase 3 selected, over a lit forest scene."
     },
     {
       "path": "media/icon-400.png",
       "kind": "icon",
-      "sha256": "b7901fea018b0d9dda4d74775e6668b387fe133e4809e911dcc9002bafdde778",
+      "sha256": "0cc629e627204df32520e7a46bee68a75629fb2039f8a3baddcf38fab85dc989",
       "checks": {
         "LOOK-10": "pass"
       },
