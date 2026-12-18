@@ -44,10 +44,14 @@ public class BossPracticePlayer : ModPlayer
         beaconWorld = Main.worldID;
     }
 
-    /// <summary>Moves the player to their beacon when it is still standing in this world; forgets it otherwise.</summary>
+    /// <summary>Moves the player to their beacon when it is still standing in this world; forgets it when its tile is loaded and gone.</summary>
     public void ReturnToBeacon()
     {
         if (BeaconX < 0)
+            return;
+        // A multiplayer client only has the tiles the server has sent: an unloaded section says nothing about the beacon.
+        if (beaconWorld == Main.worldID && WorldGen.InWorld(BeaconX, BeaconBottom, 10) && Main.netMode == Terraria.ID.NetmodeID.MultiplayerClient
+            && !Main.sectionManager.SectionLoaded(Netplay.GetSectionX(BeaconX), Netplay.GetSectionY(BeaconBottom)))
             return;
         bool standing = beaconWorld == Main.worldID && WorldGen.InWorld(BeaconX, BeaconBottom, 10)
             && Main.tile[BeaconX, BeaconBottom].HasTile
