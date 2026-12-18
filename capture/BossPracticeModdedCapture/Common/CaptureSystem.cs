@@ -548,7 +548,7 @@ public class CaptureSystem : ModSystem
 
     private void ApplyAmbientState()
     {
-        bool night = shotIndex == ShotWorld || shotIndex == ShotActive || shotIndex == ShotBeacon;
+        bool night = shotIndex == ShotWorld || shotIndex == ShotActive;
         if (!night)
         {
             Main.dayTime = true;
@@ -565,7 +565,8 @@ public class CaptureSystem : ModSystem
         Main.bloodMoon = false;
         Main.eclipse = false;
         Main.UIScale = 1f;
-        Main.GameZoomTarget = shotIndex == ShotWorld ? 1.3f : shotIndex == ShotBeacon ? 3.4f : 2f;
+        // The zoom slider tops out at 2x; a larger target renders unzoomed.
+        Main.GameZoomTarget = shotIndex == ShotWorld ? 1.3f : 2f;
     }
 
     private void RequestSave()
