@@ -293,6 +293,8 @@ public class CaptureSystem : ModSystem
         else if (phase == 3 && timer >= 10)
         {
             TickAttempt(SecondAttemptTicks);
+            // The earlier clear line is long enough to run across the boss bar; the panel carries the result.
+            Main.chatMonitor.Clear();
             phase = 4;
             timer = 0;
         }
