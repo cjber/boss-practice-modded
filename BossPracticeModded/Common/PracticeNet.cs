@@ -16,6 +16,7 @@ public enum PracticeMessage : byte
     StateSync = 3,
     Notice = 4,
     AttemptResult = 5,
+    BuildArena = 6,
 }
 
 /// <summary>Small request/state packets for multiplayer clients; singleplayer calls the service directly.</summary>
@@ -53,6 +54,18 @@ public static class PracticeNet
         packet.Write((byte)PracticeMessage.JumpRequest);
         packet.Write(BossCatalog.ClampPercent(percent));
         packet.Write(phaseMode);
+        packet.Send();
+    }
+
+    public static void SendBuildArena(int left, int bottom)
+    {
+        Mod? mod = BossPracticeModded.Instance;
+        if (mod == null)
+            return;
+        ModPacket packet = mod.GetPacket();
+        packet.Write((byte)PracticeMessage.BuildArena);
+        packet.Write(left);
+        packet.Write(bottom);
         packet.Send();
     }
 
@@ -136,6 +149,14 @@ public static class PracticeNet
                     bool phaseMode = reader.ReadBoolean();
                     string reply = PracticeService.JumpToPhase(percent, phaseMode);
                     SendNotice(mod, whoAmI, reply);
+                    break;
+                }
+            case PracticeMessage.BuildArena when Main.netMode == NetmodeID.Server:
+                {
+                    int left = reader.ReadInt32();
+                    int bottom = reader.ReadInt32();
+                    Player player = whoAmI >= 0 && whoAmI < Main.maxPlayers ? Main.player[whoAmI] : Main.LocalPlayer;
+                    SendNotice(mod, whoAmI, PracticeService.BuildArenaFor(player, left, bottom));
                     break;
                 }
             case PracticeMessage.StateSync when Main.netMode == NetmodeID.MultiplayerClient:

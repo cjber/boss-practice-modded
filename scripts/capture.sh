@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 
 export DOTNET_ROOT="${DOTNET_ROOT:-$HOME/.dotnet}"
 export PATH="$DOTNET_ROOT:$PATH"
-export SDL_AUDIODRIVER=dummy
+export SDL_AUDIODRIVER=${CAPTURE_SDL_AUDIO:-disk} SDL_DISKAUDIOFILE=/dev/null
 export ALSOFT_DRIVERS=null
 tml=${TML_DIR:-$HOME/.local/share/Steam/steamapps/common/tModLoader}
 if [[ ! -f $tml/tModLoader.dll || ! -f $tml/tMLMod.targets ]]; then
@@ -19,7 +19,7 @@ if [[ ! -f dist/boss-practice-modded.tmod ]]; then
 fi
 
 wait_for_other_captures() {
-  local deadline=$((SECONDS + 420))
+  local deadline=$((SECONDS + ${CAPTURE_WAIT:-420}))
   local busy
   while (( SECONDS < deadline )); do
     busy=
@@ -54,7 +54,7 @@ wait_for_other_captures() {
 
 wait_for_other_captures
 
-shots=(menu boss-in-world active-boss search config)
+shots=(arena-fight beacon menu active-boss search config)
 save=$PWD/.cache/capture
 out=$save/out
 build_dir=$PWD/.build/BossPracticeModdedCapture
@@ -173,11 +173,16 @@ cleanup() {
   if (( started_steam )); then
     DISPLAY=":$steam_display" steam -shutdown >/dev/null 2>&1 || true
     sleep 4
-    if [[ -n ${steam_start_pid:-} ]]; then
-      kill -TERM -- -"$steam_start_pid" 2>/dev/null || true
+    # Steam starts its own sessions, so stop everything that runs on this Steam's private display.
+    for signal in TERM KILL; do
+      for env in /proc/[0-9]*/environ; do
+        if { tr "\0" "\n" < "$env"; } 2>/dev/null | grep -qx "DISPLAY=:$steam_display"; then
+          pid=${env#/proc/}
+          kill -"$signal" "${pid%/environ}" 2>/dev/null || true
+        fi
+      done
       sleep 2
-      kill -KILL -- -"$steam_start_pid" 2>/dev/null || true
-    fi
+    done
     if [[ -n ${steam_xvfb_pid:-} ]] && kill -0 "$steam_xvfb_pid" 2>/dev/null; then
       kill "$steam_xvfb_pid" 2>/dev/null || true
       wait "$steam_xvfb_pid" 2>/dev/null || true
@@ -224,7 +229,7 @@ rm -f "$fifo"
 printf '[\n  "BossPracticeModded",\n  "BossPracticeModdedCapture"\n]\n' > "$save/Mods/enabled.json"
 
 export CAPTURE_SAVE="$save" CAPTURE_TML="$run_tml"
-export CAPTURE_WORLD="$world" CAPTURE_OUT="$out"
+export CAPTURE_WORLD="$world" CAPTURE_OUT="$out" CAPTURE_SHOTS=
 clientlog=$run_tml/tModLoader-Logs/client.log
 
 run_client() {
@@ -238,10 +243,11 @@ run_client() {
     export XDG_CONFIG_HOME="$CAPTURE_SAVE/home/.config"
     export XDG_CACHE_HOME="$CAPTURE_SAVE/home/.cache"
     export LD_LIBRARY_PATH="$CAPTURE_TML/Libraries/Native/Linux${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-    export SDL_AUDIODRIVER=dummy ALSOFT_DRIVERS=null SDL_VIDEODRIVER=x11 GDK_BACKEND=x11 XDG_SESSION_TYPE=x11
+    export SDL_AUDIODRIVER=${CAPTURE_SDL_AUDIO:-disk} ALSOFT_DRIVERS=null SDL_VIDEODRIVER=x11 GDK_BACKEND=x11 XDG_SESSION_TYPE=x11
     export BOSS_PRACTICE_CAPTURE=1
     export BOSS_PRACTICE_CAPTURE_PLAYER_ONLY="$CAPTURE_PLAYER_ONLY"
     export BOSS_PRACTICE_CAPTURE_DIR="$CAPTURE_OUT"
+    export BOSS_PRACTICE_CAPTURE_SHOTS="$CAPTURE_SHOTS"
     unset WAYLAND_DISPLAY
     cd "$CAPTURE_TML"
     if [[ $CAPTURE_PLAYER_ONLY == 1 ]]; then
@@ -310,56 +316,19 @@ for attempt in 1 2 3; do
   CAPTURE_CLIENT_TIMEOUT=120 run_client "$save/player.stdout.log" 1 && break
   [[ $attempt == 3 ]] && { echo "capture player pass failed after 3 starts" >&2; exit 1; }
 done
-run_client "$save/client.stdout.log" 0
-trap - EXIT INT TERM
-
-for shot in "${shots[@]}"; do
-  if [[ ! -s "$out/$shot.png" ]]; then
-    echo "missing capture $out/$shot.png" >&2
-    exit 1
-  fi
+# A frame can be rejected (dark, blank, a black band); only those shots are taken again.
+failed=
+for round in 1 2 3; do
+  export CAPTURE_SHOTS=$failed
+  run_client "$save/client.stdout.log" 0
+  failed=$(python3 scripts/validate_shots.py "$out" "$failed" | paste -sd, -)
+  [[ -z $failed ]] && break
+  [[ $round == 3 ]] && { echo "rejected after 3 runs: $failed" >&2; exit 1; }
+  echo "taking again: $failed"
 done
 
-python3 - "$out" <<'PY'
-import shutil
-import sys
-from pathlib import Path
-from PIL import Image, ImageStat
-
-out = Path(sys.argv[1])
-dest = Path("docs/screenshots")
-names = [
-    "menu.png",
-    "boss-in-world.png",
-    "active-boss.png",
-    "search.png",
-    "config.png",
-]
-# The two fights are staged at night, so they are darker than the daytime menu shots.
-min_mean = {"boss-in-world.png": 10.0, "active-boss.png": 25.0}
-failed = False
-for name in names:
-    path = out / name
-    if not path.is_file():
-        print(f"missing capture {path}", file=sys.stderr)
-        failed = True
-        continue
-    im = Image.open(path).convert("RGB")
-    w, h = im.size
-    stat = ImageStat.Stat(im)
-    mean = sum(stat.mean) / 3.0
-    spread = max(stat.stddev)
-    print(f"{name}: {w}x{h} mean={mean:.1f} spread={spread:.1f}")
-    if w != 1600 or h != 900:
-        print(f"  rejected: expected 1600x900, got {im.size}", file=sys.stderr)
-        failed = True
-    if mean < min_mean.get(name, 45.0) or spread < 15.0:
-        print("  rejected: dark or blank", file=sys.stderr)
-        failed = True
-if failed:
-    sys.exit(1)
-dest.mkdir(parents=True, exist_ok=True)
-for name in names:
-    shutil.copyfile(out / name, dest / name)
-print("captured docs/screenshots/" + ", ".join(names))
-PY
+mkdir -p docs/screenshots
+for shot in "${shots[@]}"; do
+  cp "$out/$shot.png" "docs/screenshots/$shot.png"
+done
+echo "captured docs/screenshots/: ${shots[*]}"

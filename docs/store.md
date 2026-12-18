@@ -1,39 +1,63 @@
-# Boss Practice Modded
+[![Source on GitHub](https://img.shields.io/badge/source-GitHub-181717?logo=github)](https://github.com/cjber/boss-practice-modded) [![Discord](https://img.shields.io/badge/help-Discord-5865F2?logo=discord&logoColor=white)](https://discord.gg/FpHugGxRJY)
 
-Practise any Terraria boss from the phase you keep dying at. Press P, pick a boss, choose a starting phase or health, and fight it as many times as you like. Your attempts and best times are saved.
+Practise any Terraria boss from the phase you keep dying at. Press P, pick a boss, choose a starting phase or health, and fight it as many times as you like. Place a Practice Beacon to build an arena and respawn beside it.
 
-## Gallery
+## Fight in your own arena
 
-- docs/screenshots/menu.png: The menu lists every loaded boss. Eye of Cthulhu is selected, with its phase presets and best times on the right.
-- docs/screenshots/boss-in-world.png: Start any boss straight into its second phase: Eye of Cthulhu spawned at the Phase 2 preset, already in its toothy form, with the spawn message in chat.
-- docs/screenshots/active-boss.png: The active boss panel shows the running attempt timer. The best time comes from an earlier clear.
-- docs/screenshots/search.png: Searching narrows the list as you type. Skeletron is one entry, whichever of its parts you fight.
-- docs/screenshots/config.png: Settings for auto respawn, the respawn delay and clearing other enemies.
+The Practice Beacon builds three rows of platforms with a campfire on the middle row and a heart lantern above it, so you have room to dodge and a little regeneration while you learn the pattern. Here the Eye of Cthulhu starts in its toothy second phase at 49% health.
 
-## What you get
+![Eye of Cthulhu in its second phase over a beacon arena, with the boss bar and spawn message](https://raw.githubusercontent.com/cjber/boss-practice-modded/main/docs/screenshots/arena-fight.png)
 
-- Every loaded boss, vanilla or modded, in a searchable list with a mod filter. A boss made of several parts is one entry: The Twins spawn as both eyes and the Moon Lord is one fight.
-- Start at Phase 1, Phase 2 (under 50%), Phase 3 (under 25%) or Final (under 10%), and jump the boss to another phase while you fight. Bosses with no phases, such as the Eater of Worlds, offer full health only.
-- An attempt timer, with your attempts, last result and best clear time for every boss and starting phase. Chat lines report each clear and each death, and you can turn them off.
-- Optional auto respawn after you die, and optional arena cleanup that removes other hostile enemies.
-- Practice drops no loot and sets no boss-defeat flags, so it never moves your world forward.
-- The Wall of Flesh needs the Underworld and tells you so anywhere else.
+Eye of Cthulhu spawned at the Phase 2 preset over a beacon arena, with the spawn message in chat.
 
-## How to use it
+## Place a Practice Beacon
 
-1. Enter a world and press P (rebindable in Settings > Controls).
-2. Pick a boss, using the search box or the mod filter.
-3. Choose a starting phase and click Spawn boss.
-4. Click a jump button in the active boss panel to move to another phase.
+Craft the beacon at a work bench from 50 stone blocks, 30 wood and 5 torches. Right-click it to respawn beside it and to build the arena in the air above: three platform rows, two campfires and two heart lanterns. Pieces only go on empty tiles, so your builds stay, and mining the beacon takes the arena down. Right-click again to repair a damaged arena.
 
-Chat commands: `/practice list [mod]`, `/practice <boss> [health%] [phase <1-4>]`, `/practice phase <1-4>`, `/practice clear`, `/practice records [boss]` and `/practice resetrecords [boss]`.
+![The Practice Beacon beside the player, with the arena built above it in daylight](https://raw.githubusercontent.com/cjber/boss-practice-modded/main/docs/screenshots/beacon.png)
 
-## Records and multiplayer
+The beacon and its arena in daylight. Each time you respawn, you return to the beacon.
 
-Records are saved in your character, per boss and starting phase. In multiplayer the server works out each result and sends it to the player the boss was spawned for, whose game saves it and prints the chat lines. Practice settings apply to everyone in the world. Enable the mod on the server and on every client. Multiplayer was not tested with a second client.
+## Pick any boss
+
+Press P to open the list of every loaded boss, vanilla or modded. A boss made of several parts is one entry: the Twins spawn as both eyes and the Moon Lord is one fight. Start at Phase 1, Phase 2 (under 50%), Phase 3 (under 25%) or Final (under 10%).
+
+![Boss Practice menu with Eye of Cthulhu selected and the Phase 2 preset chosen](https://raw.githubusercontent.com/cjber/boss-practice-modded/main/docs/screenshots/menu.png)
+
+The menu lists every loaded boss. Eye of Cthulhu is selected, with its phase presets and best times on the right.
+
+## Time every attempt
+
+Each attempt is timed. The mod keeps your attempts, last result and best clear time for every boss and starting phase, saved in your character, and the active boss panel has jump buttons to move the boss to another phase mid-fight. Practice drops no loot and sets no boss-defeat flags, so it never moves your world forward.
+
+![Active boss panel showing the attempt timer and a saved best time](https://raw.githubusercontent.com/cjber/boss-practice-modded/main/docs/screenshots/active-boss.png)
+
+The panel shows the running attempt timer. The best time comes from an earlier clear.
+
+## Find a boss fast
+
+Type in the search box or use the mod filter to narrow the list as you go. Skeletron is one entry, whichever of its parts you fight. Chat commands do the same job: `/practice list [mod]`, `/practice <boss> [health%] [phase <1-4>]`, `/practice phase <1-4>`, `/practice clear`, `/practice records [boss]` and `/practice resetrecords [boss]`.
+
+![Searching the boss list for skel shows Skeletron once](https://raw.githubusercontent.com/cjber/boss-practice-modded/main/docs/screenshots/search.png)
+
+Searching for skel finds Skeletron.
+
+## Settings
+
+Turn on auto respawn to restart the same boss at the same phase after you die, with a delay you choose. Arena cleanup removes other hostile enemies when a practice fight starts or ends. Town NPCs, critters and target dummies stay.
+
+![Boss Practice Modded settings page](https://raw.githubusercontent.com/cjber/boss-practice-modded/main/docs/screenshots/config.png)
+
+Settings for auto respawn, the respawn delay and clearing other enemies.
 
 ## Compatibility
 
-tModLoader for Terraria 1.4.4. Modded bosses appear when their mod is enabled and their NPC counts as a boss. Modded bosses have no shared phase API, so presets use health thresholds.
+tModLoader for Terraria 1.4.4. Modded bosses appear when their mod is enabled and their NPC counts as a boss. Modded bosses have no shared phase API, so presets use health thresholds. For multiplayer, enable the mod on the server and on every client; practice settings apply to everyone in the world, and the server builds a beacon's arena only when the player is within 12 tiles of it. Multiplayer is covered by headless server checks but was not tested with a second client.
 
-Source, issues and changelog: https://github.com/cjber/boss-practice-modded
+## Support
+
+Free, with nothing locked behind it. If it saves you time, you can [sponsor me on GitHub](https://github.com/sponsors/cjber), which takes no fees, or [buy me a coffee on Ko-fi](https://ko-fi.com/cjber). For help or bug reports, [join me on Discord](https://discord.gg/FpHugGxRJY) or [open an issue](https://github.com/cjber/boss-practice-modded/issues).
+
+[![Join me on Discord](https://raw.githubusercontent.com/cjber/forever-core/main/docs/discord-button.png)](https://discord.gg/FpHugGxRJY) [![Sponsor me on GitHub](https://raw.githubusercontent.com/cjber/forever-core/main/docs/github-sponsors-button.png)](https://github.com/sponsors/cjber) [![Support me on Ko-fi](https://raw.githubusercontent.com/cjber/forever-core/main/docs/kofi-button.png)](https://ko-fi.com/cjber)
+
+Made by Cillian Berragan · [cillian.dev](https://cillian.dev/) · [GitHub](https://github.com/cjber)

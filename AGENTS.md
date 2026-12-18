@@ -10,8 +10,8 @@ tModLoader (Terraria) mod that opens a searchable in-game menu for spawning any 
 - Gate: `scripts/gate.sh` (whitespace format check, `dotnet run --project tests`, mod build into `.tml-save/`, package to `dist/boss-practice-modded.tmod`). Fails when tModLoader is missing.
 - Tests only: `dotnet run --project tests`.
 - Load smoke: `scripts/smoke.sh` after the gate (headless server on a small world, running the `BOSS_PRACTICE_TEST=1` checks in `BossPracticeTestSystem`).
-- Capture: `flock <lock> scripts/capture.sh .` rebuilds `docs/screenshots/` from a vanilla world with the `capture/BossPracticeModdedCapture` client helper (Steam tModLoader, Xvfb, muted). The helper is test-only and never packaged.
-- Icon: `python3 scripts/draw_icon.py` redraws the pixel icon at 80, 30 and 400 px.
+- Capture: `mod_visual_proof.py --repo . capture` (holds the machine-wide `MOD_CAPTURE_LOCK`) runs `scripts/capture.sh .`, which rebuilds `docs/screenshots/` from a vanilla world with the `capture/BossPracticeModdedCapture` client helper (Steam tModLoader, Xvfb, muted). The helper is test-only and never packaged.
+- Icon: `python3 scripts/draw_beacon.py` redraws the beacon item and tile art and the icon (80, 30 and 400 px).
 - Release: push a signed `vX.Y.Z` tag on `main` matching `BossPracticeModded/build.txt`; `release.yml` builds with the pinned tModLoader and attaches the `.tmod` and CHANGELOG notes to the GitHub release. Workshop updates go to the existing item 3858150482 (never publish a new item): the user publishes from tModLoader's Mod Sources menu on their desktop through their running Steam, pasting the CHANGELOG notes.
 
 ## Conventions
