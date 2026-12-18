@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Collections;
 using System.IO;
 using System.Reflection;
@@ -27,18 +28,20 @@ public class CaptureSystem : ModSystem
 
     private static readonly string[] ShotFiles =
     {
+        "arena-fight.png",
+        "beacon.png",
         "menu.png",
-        "boss-in-world.png",
         "active-boss.png",
         "search.png",
         "config.png",
     };
 
-    private const int ShotMenu = 0;
-    private const int ShotWorld = 1;
-    private const int ShotActive = 2;
-    private const int ShotSearch = 3;
-    private const int ShotConfig = 4;
+    private const int ShotWorld = 0;
+    private const int ShotBeacon = 1;
+    private const int ShotMenu = 2;
+    private const int ShotActive = 3;
+    private const int ShotSearch = 4;
+    private const int ShotConfig = 5;
 
     // Eye of Cthulhu stands in for any boss; its Phase 2 preset is the second preset button.
     private const int EyeType = NPCID.EyeofCthulhu;
@@ -54,6 +57,8 @@ public class CaptureSystem : ModSystem
     private bool done;
     private string captureDir = "";
 
+    // Shots to take this run: all of them, or the names in BOSS_PRACTICE_CAPTURE_SHOTS (comma separated) to redo rejected frames.
+    private int[] order = Array.Empty<int>();
     private int shotIndex = -1;
     private int savedCount;
     private int phase;
@@ -80,15 +85,32 @@ public class CaptureSystem : ModSystem
         if (string.IsNullOrEmpty(captureDir))
             captureDir = Path.Combine(Directory.GetCurrentDirectory(), ".cache", "capture", "out");
         Directory.CreateDirectory(captureDir);
+        string wanted = Environment.GetEnvironmentVariable("BOSS_PRACTICE_CAPTURE_SHOTS") ?? "";
+        order = Enumerable.Range(0, ShotFiles.Length)
+            .Where(i => wanted.Length == 0 || wanted.Split(',').Contains(Path.GetFileNameWithoutExtension(ShotFiles[i])))
+            .ToArray();
         Main.OnPostDraw += OnPostDraw;
+        On_Main.DrawCursor += HideCursor;
+        On_Main.DrawThickCursor += HideThickCursor;
         Mod.Logger.Info($"{Prefix} START dir={captureDir}");
     }
 
     public override void Unload()
     {
         if (active)
+        {
             Main.OnPostDraw -= OnPostDraw;
+            On_Main.DrawCursor -= HideCursor;
+            On_Main.DrawThickCursor -= HideThickCursor;
+        }
     }
+
+    // The mouse only drives the menu; the pointer must not show in a frame.
+    private static void HideCursor(On_Main.orig_DrawCursor orig, Vector2 bonus, bool smart)
+    {
+    }
+
+    private static Vector2 HideThickCursor(On_Main.orig_DrawThickCursor orig, bool smart) => Vector2.Zero;
 
     public override void PostSetupContent()
     {
@@ -149,13 +171,14 @@ public class CaptureSystem : ModSystem
 
         if (shotIndex < 0)
         {
-            if (savedCount >= ShotFiles.Length)
+            if (savedCount >= order.Length)
                 return;
-            StartShot(savedCount);
+            StartShot(order[savedCount]);
             return;
         }
 
         ApplyAmbientState();
+        StageLights();
         KeepPlayer(player);
         // The fight shot lets the boss's own AI run; every other shot holds it still.
         if (shotIndex != ShotWorld)
@@ -169,6 +192,9 @@ public class CaptureSystem : ModSystem
                 break;
             case ShotWorld:
                 UpdateWorldShot();
+                break;
+            case ShotBeacon:
+                UpdateBeaconShot();
                 break;
             case ShotActive:
                 UpdateActiveShot();
@@ -216,7 +242,8 @@ public class CaptureSystem : ModSystem
         player.inventory[0].SetDefaults(ItemID.Meowmere);
         player.selectedItem = 0;
         PlacePlayer(player);
-        cameraFocus = new Vector2(baseX * 16f + 8f, (groundY - 3f) * 16f);
+        float focusRise = shotIndex == ShotWorld ? 14f : shotIndex == ShotBeacon ? 8f : 3f;
+        cameraFocus = new Vector2(baseX * 16f + 8f, (groundY - focusRise) * 16f);
         hasCameraFocus = true;
         Mod.Logger.Info($"{Prefix} STAGED {ShotFiles[index]}");
     }
@@ -263,6 +290,12 @@ public class CaptureSystem : ModSystem
                 RequestSave();
             }
         }
+    }
+
+    private void UpdateBeaconShot()
+    {
+        if (phase == 0 && timer >= 40)
+            RequestSave();
     }
 
     private void UpdateActiveShot()
@@ -470,8 +503,28 @@ public class CaptureSystem : ModSystem
         player.direction = 1;
     }
 
+    /// <summary>Light for the frame: a soft glow under the ground so the dirt does not fall to black.</summary>
+    private void StageLights()
+    {
+        for (int x = baseX - 40; x <= baseX + 40; x += 4)
+        {
+            for (int y = groundY + 2; y <= groundY + 12; y += 4)
+                Lighting.AddLight(x * 16 + 8, y * 16 + 8, 0.45f, 0.4f, 0.35f);
+        }
+    }
+
     private void KeepPlayer(Player player)
     {
+        foreach (Item item in Main.item)
+            item.active = false;
+        foreach (Gore gore in Main.gore)
+            gore.active = false;
+        // Wandering critters would stand on the arena in the frame.
+        foreach (NPC npc in Main.npc)
+        {
+            if (npc.active && !npc.boss)
+                npc.active = false;
+        }
         PlacePlayer(player);
         player.statLife = player.statLifeMax2;
         player.immune = true;
@@ -495,7 +548,8 @@ public class CaptureSystem : ModSystem
 
     private void ApplyAmbientState()
     {
-        if (shotIndex != ShotWorld && shotIndex != ShotActive)
+        bool night = shotIndex == ShotWorld || shotIndex == ShotActive;
+        if (!night)
         {
             Main.dayTime = true;
             Main.time = 27000.0;
@@ -511,7 +565,7 @@ public class CaptureSystem : ModSystem
         Main.bloodMoon = false;
         Main.eclipse = false;
         Main.UIScale = 1f;
-        Main.GameZoomTarget = 2f;
+        Main.GameZoomTarget = shotIndex == ShotWorld ? 1.3f : shotIndex == ShotBeacon ? 1.9f : 2f;
     }
 
     private void RequestSave()
@@ -567,7 +621,7 @@ public class CaptureSystem : ModSystem
         shotIndex = -1;
         phase = 0;
         timer = 0;
-        if (savedCount >= ShotFiles.Length)
+        if (savedCount >= order.Length)
         {
             done = true;
             Mod.Logger.Info($"{Prefix} DONE");
@@ -583,6 +637,8 @@ public class CaptureSystem : ModSystem
             item.active = false;
         foreach (Projectile projectile in Main.projectile)
             projectile.active = false;
+        foreach (Gore gore in Main.gore)
+            gore.active = false;
         for (int i = 0; i < Main.popupText.Length; i++)
             Main.popupText[i].active = false;
     }
@@ -628,8 +684,8 @@ public class CaptureSystem : ModSystem
     /// <summary>A flat grass clearing so every shot has the same ground, with no cave or tree in the way.</summary>
     private void BuildCamp()
     {
-        int left = baseX - 24;
-        int right = baseX + 24;
+        int left = baseX - 36;
+        int right = baseX + 36;
         int top = Math.Max(5, groundY - 28);
         int bottom = Math.Min(Main.maxTilesY - 8, groundY + 18);
         for (int x = left; x <= right; x++)
@@ -652,17 +708,41 @@ public class CaptureSystem : ModSystem
             for (int y = groundY; y <= bottom; y++)
                 SetTile(x, y, y == groundY ? TileID.Grass : y > groundY + 5 ? TileID.Stone : TileID.Dirt);
         }
-        if (shotIndex == ShotWorld)
-        {
-            // A row of torches lights the arena so the fight reads at a glance.
-            for (int x = baseX - 20; x <= baseX + 20; x += 4)
-                SetTile(x, groundY - 1, TileID.Torches);
-        }
         for (int x = left; x <= right; x++)
         {
             for (int y = top; y <= bottom; y++)
                 WorldGen.SquareTileFrame(x, y, resetFrame: true);
         }
+        if (shotIndex == ShotWorld || shotIndex == ShotBeacon)
+            BuildBeaconArena();
+    }
+
+    /// <summary>The player's own beacon and arena, placed by the same calls the mod makes when the beacon is right-clicked.</summary>
+    private void BuildBeaconArena()
+    {
+        int left = baseX - 4;
+        int bottom = groundY - 1;
+        int beaconType = practice!.Find<ModTile>("PracticeBeaconTile").Type;
+        if (!WorldGen.PlaceObject(left + 1, bottom, beaconType))
+        {
+            Fail("could not place the beacon");
+            return;
+        }
+        Type? arena = practiceCode?.GetType(Namespace + "PracticeArena");
+        arena?.GetMethod("Build", BindingFlags.Public | BindingFlags.Static)?.Invoke(null, new object[] { left, bottom });
+        if (shotIndex == ShotWorld)
+        {
+            // Torches set along each platform row light the night fight so the arena reads.
+            foreach (int row in new[] { 8, 16, 24 })
+            {
+                for (int x = left - 28; x <= left + 30; x += 7)
+                {
+                    if (Math.Abs(Math.Abs(x - left) - 12) > 1)
+                        SetTile(x, bottom - row - 1, TileID.Torches);
+                }
+            }
+        }
+        Mod.Logger.Info($"{Prefix} arena built at {left},{bottom}");
     }
 
     private static void SetTile(int x, int y, int type)

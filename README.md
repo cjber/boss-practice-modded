@@ -5,10 +5,6 @@ Practise any Terraria boss from the phase you keep dying at. Press P, pick a bos
 [![CI](https://github.com/cjber/boss-practice-modded/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/boss-practice-modded/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/cjber/boss-practice-modded)](https://github.com/cjber/boss-practice-modded/releases)
 
-![Boss Practice menu with Eye of Cthulhu selected and the Phase 2 preset chosen](docs/screenshots/menu.png)
-
-The menu lists every loaded boss. Eye of Cthulhu is selected, with its phase presets and best times on the right.
-
 ## Install
 
 Requires tModLoader for Terraria 1.4.4. Enable Boss Practice Modded in Workshop > Manage Mods. For multiplayer, enable it on the server and on every client.
@@ -22,40 +18,51 @@ To build from source you need the .NET 8 SDK. Run `scripts/gate.sh` and copy `di
 3. Choose a starting phase and click Spawn boss.
 4. Fight. The active boss panel shows health, the attempt timer and the phase-jump buttons.
 
-![Start any boss straight into its second phase: Eye of Cthulhu already in its toothy form at 49% health](docs/screenshots/boss-in-world.png)
+## Fight in your own arena
 
-Eye of Cthulhu spawned at the Phase 2 preset, already in its toothy form and at 49% health, with the spawn message in chat.
+The Practice Beacon builds three rows of platforms with a campfire on the middle row and a heart lantern above it, so you have room to dodge and a little regeneration while you learn the pattern. Here the Eye of Cthulhu starts in its toothy second phase at 49% health.
+
+![Eye of Cthulhu in its second phase over a beacon arena, with the boss bar and spawn message](docs/screenshots/arena-fight.png)
+
+Eye of Cthulhu spawned at the Phase 2 preset over a beacon arena, with the spawn message in chat.
+
+## Place a Practice Beacon
+
+Craft the beacon at a work bench from 50 stone blocks, 30 wood and 5 torches. Right-click it to respawn beside it and to build the arena in the air above: three platform rows, two campfires and two heart lanterns. Pieces only go on empty tiles, so your builds stay, and mining the beacon takes the arena down. Right-click again to repair a damaged arena.
+
+![The Practice Beacon beside the player, with the arena built above it in daylight](docs/screenshots/beacon.png)
+
+The beacon and its arena in daylight. Each time you respawn, you return to the beacon.
+
+## Pick any boss
+
+Press P to open the list of every loaded boss, vanilla or modded. A boss made of several parts is one entry: the Twins spawn as both eyes and the Moon Lord is one fight. Start at Phase 1, Phase 2 (under 50%), Phase 3 (under 25%) or Final (under 10%).
+
+![Boss Practice menu with Eye of Cthulhu selected and the Phase 2 preset chosen](docs/screenshots/menu.png)
+
+The menu lists every loaded boss. Eye of Cthulhu is selected, with its phase presets and best times on the right.
+
+## Time every attempt
+
+Each attempt is timed. The mod keeps your attempts, last result and best clear time for every boss and starting phase, saved in your character, and the active boss panel has jump buttons to move the boss to another phase mid-fight. Practice drops no loot and sets no boss-defeat flags, so it never moves your world forward.
 
 ![Active boss panel showing the attempt timer and a saved best time](docs/screenshots/active-boss.png)
 
-The active boss panel shows the running attempt timer. The best time comes from an earlier clear.
+The panel shows the running attempt timer. The best time comes from an earlier clear.
 
-![Searching the boss list for "skel" shows Skeletron once, next to Skeletron Prime](docs/screenshots/search.png)
+## Find a boss fast
 
-Searching narrows the list as you type. Skeletron is one entry, whichever of its parts you fight.
+Type in the search box or use the mod filter to narrow the list as you go. Skeletron is one entry, whichever of its parts you fight. Chat commands do the same job: `/practice list [mod]`, `/practice <boss> [health%] [phase <1-4>]`, `/practice phase <1-4>`, `/practice clear`, `/practice records [boss]` and `/practice resetrecords [boss]`.
 
-## Features
+![Searching the boss list for skel shows Skeletron once](docs/screenshots/search.png)
 
-- Every loaded boss: Vanilla and modded bosses appear in the list, with their mod shown. A boss made of several parts is one entry: The Twins spawn as both eyes, Skeletron Prime as the head and arms, and the Moon Lord as one fight.
-- Start where you want: Phase 1 (full health), Phase 2 (under 50%), Phase 3 (under 25%) or Final (under 10%). The presets act on the whole encounter's health. Bosses with no phases, such as the Eater of Worlds, say so and offer full health only.
-- Phase jumps: Move the boss to any phase while you fight it.
-- Attempt tracker: Each attempt is timed. For every boss and starting phase the mod keeps your attempts, your last result (cleared, died or left) and your best clear time. The active boss panel and the boss details show them, and chat lines report each result.
-- Auto respawn: Optionally restart the same boss at the same phase after you die, with a delay you choose.
-- Arena cleanup: Optionally remove other hostile enemies when a practice fight starts or ends. Town NPCs, critters and target dummies stay.
-- Clean practice: Every part of a practice boss drops no loot and sets no boss-defeat flags, so practising never moves your world forward. The Wall of Flesh needs the Underworld and tells you so anywhere else.
+Searching for skel finds Skeletron.
 
-### Chat commands
+## Settings
 
-| Command | Effect |
-| --- | --- |
-| `/practice list [mod]` | List loaded bosses, optionally for one mod. |
-| `/practice <boss> [health%] [phase <1-4>]` | Spawn a boss at an exact health percent or a phase preset. |
-| `/practice phase <1-4>` | Jump the active boss to a phase preset. |
-| `/practice clear` | Despawn the active boss. |
-| `/practice records [boss]` | Show your attempts and best times, for one boss or all. |
-| `/practice resetrecords [boss]` | Clear your records, for one boss or all. |
+Turn on auto respawn to restart the same boss at the same phase after you die, with a delay you choose. Arena cleanup removes other hostile enemies when a practice fight starts or ends. Town NPCs, critters and target dummies stay.
 
-![Boss Practice Modded config page](docs/screenshots/config.png)
+![Boss Practice Modded settings page](docs/screenshots/config.png)
 
 Settings for auto respawn, the respawn delay and clearing other enemies.
 
@@ -65,9 +72,15 @@ Records are saved in your character, per boss and per starting phase, so they fo
 
 ## Compatibility
 
-- tModLoader for Terraria 1.4.4. Modded bosses appear when their mod is enabled and their NPC sets `NPC.boss` or `NPCID.Sets.ShouldBeCountedAsBoss`.
-- Modded bosses have no shared phase API, so presets use health thresholds. The boss starts just under the chosen threshold so its phase logic triggers on the first tick. For an exact start, use the chat command.
-- Practice settings apply to everyone in a multiplayer world. Multiplayer is covered by headless server checks, but was not tested with a second client.
+tModLoader for Terraria 1.4.4. Modded bosses appear when their mod is enabled and their NPC counts as a boss. Modded bosses have no shared phase API, so presets use health thresholds. For multiplayer, enable the mod on the server and on every client; practice settings apply to everyone in the world, and the server builds a beacon's arena only when the player is within 12 tiles of it. Multiplayer is covered by headless server checks but was not tested with a second client.
+
+## Support
+
+Free, with nothing locked behind it. If it saves you time, you can [sponsor me on GitHub](https://github.com/sponsors/cjber), which takes no fees, or [buy me a coffee on Ko-fi](https://ko-fi.com/cjber). For help or bug reports, [join me on Discord](https://discord.gg/FpHugGxRJY) or [open an issue](https://github.com/cjber/boss-practice-modded/issues).
+
+[![Join me on Discord](https://raw.githubusercontent.com/cjber/forever-core/main/docs/discord-button.png)](https://discord.gg/FpHugGxRJY) [![Sponsor me on GitHub](https://raw.githubusercontent.com/cjber/forever-core/main/docs/github-sponsors-button.png)](https://github.com/sponsors/cjber) [![Support me on Ko-fi](https://raw.githubusercontent.com/cjber/forever-core/main/docs/kofi-button.png)](https://ko-fi.com/cjber)
+
+Made by Cillian Berragan · [cillian.dev](https://cillian.dev/) · [GitHub](https://github.com/cjber)
 
 ## Development
 
@@ -76,7 +89,7 @@ dotnet run --project tests   # catalog, phase, record and command rules, no tMod
 scripts/gate.sh              # format check, tests, mod build and package into dist/
 scripts/smoke.sh             # headless server load and in-game checks, after the gate
 scripts/capture.sh .         # rebuilds docs/screenshots from real vanilla captures
-python3 scripts/draw_icon.py # redraws the pixel icon
+python3 scripts/draw_beacon.py # redraws the beacon art and the icon
 ```
 
 The mod build needs a local tModLoader install. `scripts/capture.sh` needs the Steam tModLoader client and a virtual display (Xvfb), runs muted on its own display and builds a test-only helper from `capture/` that is never packaged. CI installs the pinned tModLoader from `scripts/tml-version.txt`, runs the gate and the smoke, and uploads the `.tmod`.

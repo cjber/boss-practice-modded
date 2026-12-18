@@ -19,7 +19,7 @@ if [[ ! -f dist/boss-practice-modded.tmod ]]; then
 fi
 
 wait_for_other_captures() {
-  local deadline=$((SECONDS + 420))
+  local deadline=$((SECONDS + ${CAPTURE_WAIT:-420}))
   local busy
   while (( SECONDS < deadline )); do
     busy=
@@ -54,7 +54,7 @@ wait_for_other_captures() {
 
 wait_for_other_captures
 
-shots=(menu boss-in-world active-boss search config)
+shots=(arena-fight beacon menu active-boss search config)
 save=$PWD/.cache/capture
 out=$save/out
 build_dir=$PWD/.build/BossPracticeModdedCapture
@@ -224,7 +224,7 @@ rm -f "$fifo"
 printf '[\n  "BossPracticeModded",\n  "BossPracticeModdedCapture"\n]\n' > "$save/Mods/enabled.json"
 
 export CAPTURE_SAVE="$save" CAPTURE_TML="$run_tml"
-export CAPTURE_WORLD="$world" CAPTURE_OUT="$out"
+export CAPTURE_WORLD="$world" CAPTURE_OUT="$out" CAPTURE_SHOTS=
 clientlog=$run_tml/tModLoader-Logs/client.log
 
 run_client() {
@@ -232,7 +232,7 @@ run_client() {
   local player_only=$2
   rm -f "$clientlog"
   export CAPTURE_PLAYER_ONLY="$player_only"
-  setsid xvfb-run -a -s "-screen 0 1600x900x24 -nolisten tcp" bash -c '
+  setsid xvfb-run -a -n "$((400 + RANDOM % 400))" -s "-screen 0 1600x900x24 -nolisten tcp" bash -c '
     export HOME="$CAPTURE_SAVE/home"
     export XDG_DATA_HOME="$CAPTURE_SAVE/home/.local/share"
     export XDG_CONFIG_HOME="$CAPTURE_SAVE/home/.config"
@@ -242,6 +242,7 @@ run_client() {
     export BOSS_PRACTICE_CAPTURE=1
     export BOSS_PRACTICE_CAPTURE_PLAYER_ONLY="$CAPTURE_PLAYER_ONLY"
     export BOSS_PRACTICE_CAPTURE_DIR="$CAPTURE_OUT"
+    export BOSS_PRACTICE_CAPTURE_SHOTS="$CAPTURE_SHOTS"
     unset WAYLAND_DISPLAY
     cd "$CAPTURE_TML"
     if [[ $CAPTURE_PLAYER_ONLY == 1 ]]; then
@@ -310,56 +311,20 @@ for attempt in 1 2 3; do
   CAPTURE_CLIENT_TIMEOUT=120 run_client "$save/player.stdout.log" 1 && break
   [[ $attempt == 3 ]] && { echo "capture player pass failed after 3 starts" >&2; exit 1; }
 done
-run_client "$save/client.stdout.log" 0
+# A frame can be rejected (dark, blank, a black band); only those shots are taken again.
+failed=
+for round in 1 2 3; do
+  export CAPTURE_SHOTS=$failed
+  run_client "$save/client.stdout.log" 0
+  failed=$(python3 scripts/validate_shots.py "$out" "$failed" | paste -sd, -)
+  [[ -z $failed ]] && break
+  [[ $round == 3 ]] && { echo "rejected after 3 runs: $failed" >&2; exit 1; }
+  echo "taking again: $failed"
+done
 trap - EXIT INT TERM
 
+mkdir -p docs/screenshots
 for shot in "${shots[@]}"; do
-  if [[ ! -s "$out/$shot.png" ]]; then
-    echo "missing capture $out/$shot.png" >&2
-    exit 1
-  fi
+  cp "$out/$shot.png" "docs/screenshots/$shot.png"
 done
-
-python3 - "$out" <<'PY'
-import shutil
-import sys
-from pathlib import Path
-from PIL import Image, ImageStat
-
-out = Path(sys.argv[1])
-dest = Path("docs/screenshots")
-names = [
-    "menu.png",
-    "boss-in-world.png",
-    "active-boss.png",
-    "search.png",
-    "config.png",
-]
-# The two fights are staged at night, so they are darker than the daytime menu shots.
-min_mean = {"boss-in-world.png": 10.0, "active-boss.png": 25.0}
-failed = False
-for name in names:
-    path = out / name
-    if not path.is_file():
-        print(f"missing capture {path}", file=sys.stderr)
-        failed = True
-        continue
-    im = Image.open(path).convert("RGB")
-    w, h = im.size
-    stat = ImageStat.Stat(im)
-    mean = sum(stat.mean) / 3.0
-    spread = max(stat.stddev)
-    print(f"{name}: {w}x{h} mean={mean:.1f} spread={spread:.1f}")
-    if w != 1600 or h != 900:
-        print(f"  rejected: expected 1600x900, got {im.size}", file=sys.stderr)
-        failed = True
-    if mean < min_mean.get(name, 45.0) or spread < 15.0:
-        print("  rejected: dark or blank", file=sys.stderr)
-        failed = True
-if failed:
-    sys.exit(1)
-dest.mkdir(parents=True, exist_ok=True)
-for name in names:
-    shutil.copyfile(out / name, dest / name)
-print("captured docs/screenshots/" + ", ".join(names))
-PY
+echo "captured docs/screenshots/: ${shots[*]}"

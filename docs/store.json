@@ -8,5 +8,37 @@
   ],
   "game_versions": [
     "1.4.4"
+  ],
+  "gallery": [
+    {
+      "file": "arena-fight.png",
+      "title": "Fight in your own arena",
+      "description": "Eye of Cthulhu spawned at the Phase 2 preset over a beacon arena, with the spawn message in chat."
+    },
+    {
+      "file": "beacon.png",
+      "title": "Place a Practice Beacon",
+      "description": "The beacon and its arena in daylight. Each time you respawn, you return to the beacon."
+    },
+    {
+      "file": "menu.png",
+      "title": "Pick any boss",
+      "description": "The menu lists every loaded boss. Eye of Cthulhu is selected, with its phase presets and best times on the right."
+    },
+    {
+      "file": "active-boss.png",
+      "title": "Time every attempt",
+      "description": "The panel shows the running attempt timer. The best time comes from an earlier clear."
+    },
+    {
+      "file": "search.png",
+      "title": "Find a boss fast",
+      "description": "Searching for skel finds Skeletron."
+    },
+    {
+      "file": "config.png",
+      "title": "Settings",
+      "description": "Settings for auto respawn, the respawn delay and clearing other enemies."
+    }
   ]
 }
