@@ -242,7 +242,7 @@ public class CaptureSystem : ModSystem
         player.inventory[0].SetDefaults(ItemID.Meowmere);
         player.selectedItem = 0;
         PlacePlayer(player);
-        float focusRise = shotIndex == ShotWorld ? 14f : shotIndex == ShotBeacon ? 8f : 3f;
+        float focusRise = shotIndex == ShotWorld ? 14f : shotIndex == ShotBeacon ? 2f : 3f;
         cameraFocus = new Vector2(baseX * 16f + 8f, (groundY - focusRise) * 16f);
         hasCameraFocus = true;
         Mod.Logger.Info($"{Prefix} STAGED {ShotFiles[index]}");
@@ -548,7 +548,7 @@ public class CaptureSystem : ModSystem
 
     private void ApplyAmbientState()
     {
-        bool night = shotIndex == ShotWorld || shotIndex == ShotActive;
+        bool night = shotIndex == ShotWorld || shotIndex == ShotActive || shotIndex == ShotBeacon;
         if (!night)
         {
             Main.dayTime = true;
@@ -565,7 +565,7 @@ public class CaptureSystem : ModSystem
         Main.bloodMoon = false;
         Main.eclipse = false;
         Main.UIScale = 1f;
-        Main.GameZoomTarget = shotIndex == ShotWorld ? 1.3f : shotIndex == ShotBeacon ? 1.9f : 2f;
+        Main.GameZoomTarget = shotIndex == ShotWorld ? 1.3f : shotIndex == ShotBeacon ? 3.4f : 2f;
     }
 
     private void RequestSave()
@@ -730,6 +730,12 @@ public class CaptureSystem : ModSystem
         }
         Type? arena = practiceCode?.GetType(Namespace + "PracticeArena");
         arena?.GetMethod("Build", BindingFlags.Public | BindingFlags.Static)?.Invoke(null, new object[] { left, bottom });
+        if (shotIndex == ShotBeacon)
+        {
+            // Torches either side light the beacon as the lead of the frame.
+            SetTile(left - 2, bottom, TileID.Torches);
+            SetTile(left + 4, bottom, TileID.Torches);
+        }
         if (shotIndex == ShotWorld)
         {
             // Torches set along each platform row light the night fight so the arena reads.
