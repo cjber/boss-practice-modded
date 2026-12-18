@@ -4,15 +4,6 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-# One capture at a time machine-wide: hold the shared lock across the whole Steam and client lifetime.
-if [[ -z ${BPM_CAPTURE_LOCKED:-} ]]; then
-  lock=${MOD_CAPTURE_LOCK:-$HOME/.cache/agent-scratch/mods-restructure/capture.lock}
-  mkdir -p "$(dirname "$lock")"
-  export BPM_CAPTURE_LOCKED=1
-  # -o closes the lock fd in the child, so a process left behind cannot hold the lock after this script ends.
-  exec flock -o "$lock" "$0" "$@"
-fi
-
 export DOTNET_ROOT="${DOTNET_ROOT:-$HOME/.dotnet}"
 export PATH="$DOTNET_ROOT:$PATH"
 export SDL_AUDIODRIVER=${CAPTURE_SDL_AUDIO:-disk} SDL_DISKAUDIOFILE=/dev/null
