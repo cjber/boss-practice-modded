@@ -5,6 +5,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-18
+
 ### Added
 
 - Attempt tracker: every fight is timed, and the mod keeps your attempts, last result and best clear time for each boss and starting phase, saved in your character. The active boss panel and boss details show them.
@@ -18,6 +20,10 @@ All notable changes to this project are documented here. The format follows
 - The Wall of Flesh only spawns in the Underworld and says so elsewhere.
 - Spawned minions, parts and event bosses drop no loot and set no flags, and are removed when the fight ends.
 - New pixel icon and new screenshots from vanilla bosses.
+
+### Fixed
+
+- Button labels are centred instead of sitting at the top edge.
 
 ## [1.1.0] - 2026-12-17
 
