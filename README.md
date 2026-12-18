@@ -5,13 +5,15 @@ Practise any Terraria boss from the phase you keep dying at. Press P, pick a bos
 [![CI](https://github.com/cjber/boss-practice-modded/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/boss-practice-modded/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/cjber/boss-practice-modded)](https://github.com/cjber/boss-practice-modded/releases)
 
+[Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3858150482) · [Releases](https://github.com/cjber/boss-practice-modded/releases)
+
 ![Boss Practice menu with Eye of Cthulhu selected and the Phase 2 preset chosen](docs/screenshots/menu.png)
 
 The menu lists every loaded boss. Eye of Cthulhu is selected, with its phase presets and best times on the right.
 
 ## Install
 
-Requires tModLoader for Terraria 1.4.4. Enable Boss Practice Modded in Workshop > Manage Mods. For multiplayer, enable it on the server and on every client.
+Requires tModLoader for Terraria 1.4.4. Subscribe on the [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3858150482) or find Boss Practice Modded in tModLoader under Workshop > Manage Mods, then enable it. For multiplayer, enable it on the server and on every client.
 
 To build from source you need the .NET 8 SDK. Run `scripts/gate.sh` and copy `dist/boss-practice-modded.tmod` into your tModLoader `Mods` folder. Set `TML_DIR` if tModLoader is not in the default Steam folder.
 
