@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 
 export DOTNET_ROOT="${DOTNET_ROOT:-$HOME/.dotnet}"
 export PATH="$DOTNET_ROOT:$PATH"
-export SDL_AUDIODRIVER=dummy
+export SDL_AUDIODRIVER=${CAPTURE_SDL_AUDIO:-dummy} SDL_DISKAUDIOFILE=/dev/null
 export ALSOFT_DRIVERS=null
 tml=${TML_DIR:-$HOME/.local/share/Steam/steamapps/common/tModLoader}
 if [[ ! -f $tml/tModLoader.dll || ! -f $tml/tMLMod.targets ]]; then
@@ -238,7 +238,7 @@ run_client() {
     export XDG_CONFIG_HOME="$CAPTURE_SAVE/home/.config"
     export XDG_CACHE_HOME="$CAPTURE_SAVE/home/.cache"
     export LD_LIBRARY_PATH="$CAPTURE_TML/Libraries/Native/Linux${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-    export SDL_AUDIODRIVER=dummy ALSOFT_DRIVERS=null SDL_VIDEODRIVER=x11 GDK_BACKEND=x11 XDG_SESSION_TYPE=x11
+    export SDL_AUDIODRIVER=${CAPTURE_SDL_AUDIO:-dummy} ALSOFT_DRIVERS=null SDL_VIDEODRIVER=x11 GDK_BACKEND=x11 XDG_SESSION_TYPE=x11
     export BOSS_PRACTICE_CAPTURE=1
     export BOSS_PRACTICE_CAPTURE_PLAYER_ONLY="$CAPTURE_PLAYER_ONLY"
     export BOSS_PRACTICE_CAPTURE_DIR="$CAPTURE_OUT"
