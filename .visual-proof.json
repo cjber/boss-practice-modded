@@ -1,0 +1,110 @@
+{
+  "schema": "mod-visual-proof/1",
+  "standard": "mod-look/1",
+  "input_digest": "af7267f1d6e571a41db22c30dfdc20c7eb56d47cb663cf4e3369c1537ec21734",
+  "source_commit": "ae9e8f68b49993b511f1afd353b53a0dc32dbaeb",
+  "capture": {
+    "script": "scripts/capture.sh",
+    "where": "local",
+    "finished_at": "2026-12-18T03:41:24Z"
+  },
+  "review": {
+    "reviewer": "model:claude-sonnet-5-5",
+    "reviewed_at": "2026-12-18T03:42:10Z",
+    "coverage": {
+      "verdict": "pass",
+      "note": "The gallery shows the menu with the phase presets, a boss spawned straight into phase 2, the active boss panel with timer and records, the search filter and the settings. Each is a different view."
+    }
+  },
+  "images": [
+    {
+      "path": "docs/screenshots/active-boss.png",
+      "kind": "capture",
+      "sha256": "aa3f007076a1dd8b90adbae1b90261a8859130c8078f49515f96e0832d099049",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "The active boss panel during a fight: health, attempt timer with best time, jump buttons and the saved records."
+    },
+    {
+      "path": "docs/screenshots/boss-in-world.png",
+      "kind": "capture",
+      "sha256": "7e8980385b2c84bc5da72c3597b1ca299797b5bdb105dec14a4aceaeab385f37",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Eye of Cthulhu in its phase 2 form mid-fight above the player at 49% health, the boss bar and the spawn line in chat, torch-lit arena at night."
+    },
+    {
+      "path": "docs/screenshots/config.png",
+      "kind": "capture",
+      "sha256": "f8c4d55db34408ccaf34984208590525533818320c44a2cf72cc77c2e14bb84c",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "The mod settings for auto respawn, the respawn delay and clearing other enemies."
+    },
+    {
+      "path": "docs/screenshots/menu.png",
+      "kind": "capture",
+      "sha256": "de21710b7e37d164af94315f22847cd6e5ab1737f8b040a7406e83c9786185f8",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "The practice menu with Eye of Cthulhu selected and the Phase 2 start preset chosen; button labels centred."
+    },
+    {
+      "path": "docs/screenshots/search.png",
+      "kind": "capture",
+      "sha256": "ac5f77bdbb060589df7dc69f24e00b134ac87d7e4eda55d7d71ececc689f411e",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Searching the boss list for skel shows Skeletron and Skeletron Prime."
+    },
+    {
+      "path": "media/icon-400.png",
+      "kind": "icon",
+      "sha256": "b7901fea018b0d9dda4d74775e6668b387fe133e4809e911dcc9002bafdde778",
+      "checks": {
+        "LOOK-10": "pass"
+      },
+      "note": "Hand-pixeled red and blue eyeball on a plain navy background, no text."
+    }
+  ]
+}
