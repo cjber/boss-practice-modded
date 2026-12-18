@@ -250,7 +250,7 @@ public class CaptureSystem : ModSystem
         player.selectedItem = 0;
         PlacePlayer(player);
         // Zoom and the tiles the focus sits above the floor put the floor on the lower third and the subject mid-frame.
-        zoom = shotIndex == ShotWorld ? 2.2f : shotIndex == ShotBeacon ? 3.2f : 2f;
+        zoom = shotIndex == ShotWorld ? 2.2f : shotIndex == ShotBeacon ? 3.2f : shotIndex == ShotActive ? 1.6f : 2f;
         float focusRise = shotIndex == ShotWorld ? 7f : shotIndex == ShotBeacon ? 2.5f : 3f;
         cameraFocus = new Vector2(baseX * 16f + 8f, (groundY - focusRise) * 16f);
         hasCameraFocus = true;
@@ -535,7 +535,7 @@ public class CaptureSystem : ModSystem
                 continue;
             npc.velocity = Vector2.Zero;
             // The menu shot's panel covers the middle, so its boss sits to the right of the panel.
-            npc.Center = player.Center + (shotIndex == ShotActive ? new Vector2(285f, -123f) : new Vector2(110f, -150f));
+            npc.Center = player.Center + (shotIndex == ShotActive ? new Vector2(390f, -150f) : new Vector2(110f, -150f));
             npc.timeLeft = 600;
         }
     }
