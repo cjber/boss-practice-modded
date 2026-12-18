@@ -5,6 +5,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-18
+
 ### Added
 
 - Practice Beacon: craft it at a work bench, right-click it to respawn beside it and build a three-row platform arena with campfires and heart lanterns. Mining it removes the arena.
