@@ -12,7 +12,14 @@ public class BossPracticePlayer : ModPlayer
 {
     private const string RecordsTag = "records";
 
+    private const string BeaconTag = "beacon";
+
     private bool boundDefaults;
+
+    /// <summary>Left column of the beacon this player respawns at, or -1. Vanilla spawn points need a walled room, so the beacon keeps its own.</summary>
+    public int BeaconX { get; set; } = -1;
+    public int BeaconBottom { get; private set; }
+    private int beaconWorld;
 
     /// <summary>Attempt records, saved with the character so they follow the player between worlds and servers.</summary>
     public PracticeRecords Records { get; } = new();
@@ -30,8 +37,42 @@ public class BossPracticePlayer : ModPlayer
             BossPracticeUiSystem.Instance.Toggle();
     }
 
+    public void SetBeacon(int left, int bottom)
+    {
+        BeaconX = left;
+        BeaconBottom = bottom;
+        beaconWorld = Main.worldID;
+    }
+
+    /// <summary>Moves the player to their beacon when it is still standing in this world; forgets it otherwise.</summary>
+    public void ReturnToBeacon()
+    {
+        if (BeaconX < 0)
+            return;
+        bool standing = beaconWorld == Main.worldID && WorldGen.InWorld(BeaconX, BeaconBottom, 10)
+            && Main.tile[BeaconX, BeaconBottom].HasTile
+            && Main.tile[BeaconX, BeaconBottom].TileType == ModContent.TileType<Content.Tiles.PracticeBeaconTile>();
+        if (!standing)
+        {
+            BeaconX = -1;
+            return;
+        }
+        Player.velocity = Vector2.Zero;
+        Player.Bottom = new Vector2((BeaconX + 1) * 16f, (BeaconBottom + 1) * 16f);
+        Player.fallStart = (int)(Player.position.Y / 16f);
+        if (Main.netMode != Terraria.ID.NetmodeID.SinglePlayer)
+            NetMessage.SendData(Terraria.ID.MessageID.PlayerControls, number: Player.whoAmI);
+    }
+
+    public override void OnRespawn()
+    {
+        ReturnToBeacon();
+    }
+
     public override void SaveData(TagCompound tag)
     {
+        if (BeaconX >= 0)
+            tag[BeaconTag] = new TagCompound { ["x"] = BeaconX, ["bottom"] = BeaconBottom, ["world"] = beaconWorld };
         var list = new List<TagCompound>();
         foreach (KeyValuePair<string, BossRecord> pair in Records.All)
         {
@@ -62,6 +103,14 @@ public class BossPracticePlayer : ModPlayer
 
     public override void LoadData(TagCompound tag)
     {
+        BeaconX = -1;
+        if (tag.ContainsKey(BeaconTag))
+        {
+            TagCompound beacon = tag.GetCompound(BeaconTag);
+            BeaconX = beacon.GetInt("x");
+            BeaconBottom = beacon.GetInt("bottom");
+            beaconWorld = beacon.GetInt("world");
+        }
         Records.ResetAll();
         foreach (TagCompound entry in tag.GetList<TagCompound>(RecordsTag))
         {

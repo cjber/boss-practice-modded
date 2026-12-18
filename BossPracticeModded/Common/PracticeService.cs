@@ -150,6 +150,26 @@ public static class PracticeService
         return Msg("Messages.Jumped", entry.Name, HealthPercent(system, clampedPercent));
     }
 
+    /// <summary>Builds the arena around a beacon and reports what stands. Server or singleplayer only.</summary>
+    public static string BuildArena(int left, int bottom)
+    {
+        int standing = PracticeArena.Build(left, bottom);
+        int total = ArenaLayout.Cells().Count;
+        return standing == total
+            ? Msg("Messages.ArenaBuilt")
+            : Msg("Messages.ArenaPartial", standing, total);
+    }
+
+    /// <summary>A client's build request: only a beacon the player is standing near builds an arena.</summary>
+    public static string BuildArenaFor(Player player, int left, int bottom)
+    {
+        bool beacon = WorldGen.InWorld(left, bottom, 10)
+            && Main.tile[left, bottom].HasTile
+            && Main.tile[left, bottom].TileType == ModContent.TileType<Content.Tiles.PracticeBeaconTile>();
+        bool near = player != null && player.active && Vector2.Distance(player.Center, new Vector2(left * 16f, bottom * 16f)) < 16f * 12f;
+        return beacon && near ? BuildArena(left, bottom) : Msg("Messages.ArenaRefused");
+    }
+
     public static string Clear()
     {
         if (Main.netMode == NetmodeID.MultiplayerClient)

@@ -261,5 +261,20 @@ Check("records parses a boss name", recordsBoss.Kind == PracticeRequestKind.Reco
 PracticeRequest resetAll = PracticeCommandParser.Parse(new[] { "resetrecords" });
 Check("resetrecords parses", resetAll.Kind == PracticeRequestKind.ResetRecords && resetAll.BossQuery == null);
 
+// Arena layout.
+IReadOnlyList<ArenaCell> arena = ArenaLayout.Cells();
+Check("the arena has three tiers of platforms", arena.Where(c => c.Piece == ArenaPiece.Platform).Select(c => c.Dy).Distinct().Count() == ArenaLayout.Tiers);
+Check("every tier is the same width and the tiers are evenly spaced",
+    arena.Where(c => c.Piece == ArenaPiece.Platform).GroupBy(c => c.Dy).All(g => g.Count() == ArenaLayout.HalfWidth * 2 + 2)
+    && ArenaLayout.TierRow(2) - ArenaLayout.TierRow(1) == -ArenaLayout.TierGap);
+Check("the arena has two campfires and two heart lanterns, mirrored about the beacon",
+    arena.Count(c => c.Piece == ArenaPiece.Campfire) == 2 && arena.Count(c => c.Piece == ArenaPiece.HeartLantern) == 2
+    && arena.Where(c => c.Piece != ArenaPiece.Platform).GroupBy(c => c.Piece).All(g => g.Sum(c => c.Dx) == 0));
+Check("no piece overlaps the beacon's own tiles", arena.All(c => !(c.Dx is >= 0 and <= 1 && c.Dy is >= -2 and <= 0)));
+Check("no two pieces share a tile", arena.Select(c => (c.Dx, c.Dy)).Distinct().Count() == arena.Count);
+Check("campfires stand on the lowest tier and lanterns hang under the middle one",
+    arena.Where(c => c.Piece == ArenaPiece.Campfire).All(c => c.Dy == ArenaLayout.TierRow(1) - 1)
+    && arena.Where(c => c.Piece == ArenaPiece.HeartLantern).All(c => c.Dy == ArenaLayout.TierRow(2) + 1));
+
 Console.WriteLine($"{passed} passed, {failures} failed");
 return failures == 0 ? 0 : 1;

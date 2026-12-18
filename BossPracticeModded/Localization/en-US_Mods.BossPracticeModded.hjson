@@ -74,7 +74,24 @@ Messages: {
 	Cleared: Practice boss despawned.
 	NeedsUnderworld: "{0} only spawns in the Underworld. Travel there first."
 	NoPhases: "{0} has no phases to start in. It can only start at full health."
+	ArenaBuilt: Respawn point set. The practice arena stands around the beacon.
+	ArenaPartial: Respawn point set. {0} of {1} arena pieces stand; tiles already there block the rest.
+	ArenaRefused: Stand next to a Practice Beacon to build its arena.
+	BeaconSetRequested: Respawn point set. Asked the server to build the arena.
 }
+
+Items: {
+	PracticeBeacon: {
+		DisplayName: Practice Beacon
+		Tooltip:
+			'''
+			Right-click once placed to respawn here and build a boss arena around it.
+			Mine it to take the arena down.
+			'''
+	}
+}
+
+Tiles.PracticeBeaconTile.MapEntry: Practice Beacon
 
 Command: {
 	Usage: /practice list [mod] | /practice <boss> [health%] [phase <1-4>] | /practice phase <1-4> | /practice clear | /practice records [boss] | /practice resetrecords [boss]

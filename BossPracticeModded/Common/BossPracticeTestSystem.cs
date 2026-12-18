@@ -91,6 +91,13 @@ public class BossPracticeTestSystem : ModSystem
         "UI.RecordsBestEntry",
         "UI.RecordsBest",
         "UI.RecordsNoBest",
+        "Items.PracticeBeacon.DisplayName",
+        "Items.PracticeBeacon.Tooltip",
+        "Tiles.PracticeBeaconTile.MapEntry",
+        "Messages.ArenaBuilt",
+        "Messages.ArenaPartial",
+        "Messages.ArenaRefused",
+        "Messages.BeaconSetRequested",
         "Bosses.TheTwins",
         "Bosses.MoonLord",
         "Attempts.StartCustom",
@@ -429,6 +436,7 @@ public class BossPracticeTestSystem : ModSystem
 
         RunEncounterChecks(system, config, testPlayer, surface);
         RunRecordChecks(system, config, testPlayer, eye);
+        RunArenaChecks();
 
         config.AutoRespawn = false;
         config.RespawnDelaySeconds = 2;
@@ -696,6 +704,81 @@ public class BossPracticeTestSystem : ModSystem
         system.Attempt.Reset();
         system.ActiveWhoAmI = -1;
         practicePlayer.Records.ResetAll();
+    }
+
+    private void RunArenaChecks()
+    {
+        int beaconTile = ModContent.TileType<Content.Tiles.PracticeBeaconTile>();
+        int beaconItem = ModContent.ItemType<Content.Items.PracticeBeacon>();
+
+        // Work in empty sky so no world feature is in the way.
+        int left = Main.maxTilesX / 2;
+        int bottom = 200;
+        for (int x = left - 40; x <= left + 40; x++)
+        {
+            for (int y = bottom - 40; y <= bottom + 4; y++)
+                WorldGen.KillTile(x, y, noItem: true);
+        }
+        for (int x = left - 1; x <= left + 3; x++)
+            WorldGen.PlaceTile(x, bottom + 1, TileID.Stone, mute: true, forced: true);
+        WorldGen.PlaceObject(left, bottom, beaconTile, mute: true);
+        Check("the beacon places as a 2 by 3 tile", Main.tile[left, bottom].HasTile && Main.tile[left, bottom].TileType == beaconTile
+            && Main.tile[left + 1, bottom - 2].TileType == beaconTile);
+        Check("the beacon item places the beacon tile", ContentSamples.ItemsByType[beaconItem].createTile == beaconTile);
+        Check("the beacon is craftable", Main.recipe.Any(r => r.createItem.type == beaconItem));
+
+        Check("the arena stands nowhere before it is built", PracticeArena.StandingCount(left, bottom) == 0);
+        int total = ArenaLayout.Cells().Count;
+        string built = PracticeService.BuildArena(left, bottom);
+        Check("building places every arena piece", PracticeArena.StandingCount(left, bottom) == total, "standing=" + PracticeArena.StandingCount(left, bottom) + " of " + total);
+        Check("a full build says the arena stands", built == Language.GetTextValue("Mods.BossPracticeModded.Messages.ArenaBuilt"), built);
+
+        // A tile already in the way is kept and reported; a repair restores a removed platform.
+        int tierY = bottom + ArenaLayout.TierRow(2);
+        WorldGen.KillTile(left + 5, tierY, noItem: true);
+        WorldGen.PlaceTile(left + 5, tierY, TileID.Stone, mute: true, forced: true);
+        string partial = PracticeService.BuildArena(left, bottom);
+        Check("a blocked piece is kept and the message counts what stands",
+            Main.tile[left + 5, tierY].TileType == TileID.Stone && PracticeArena.StandingCount(left, bottom) == total - 1
+            && partial == Language.GetTextValue("Mods.BossPracticeModded.Messages.ArenaPartial", total - 1, total), partial);
+        WorldGen.KillTile(left + 5, tierY, noItem: true);
+        PracticeService.BuildArena(left, bottom);
+        Check("building again repairs the arena", PracticeArena.StandingCount(left, bottom) == total);
+
+        Player player = Main.player[0];
+        BossPracticePlayer practice = player.GetModPlayer<BossPracticePlayer>();
+        player.position = new Vector2((left + 60) * 16f, (bottom - 30) * 16f);
+        practice.SetBeacon(left, bottom);
+        practice.ReturnToBeacon();
+        Check("respawning puts the player at the beacon",
+            Math.Abs(player.Center.X - (left + 1) * 16f) < 16f && Math.Abs(player.Bottom.Y - (bottom + 1) * 16f) < 2f,
+            "at " + player.Center + " bottom " + player.Bottom.Y);
+        var beaconSave = new Terraria.ModLoader.IO.TagCompound();
+        practice.SaveData(beaconSave);
+        practice.BeaconX = -1;
+        practice.LoadData(beaconSave);
+        Check("the beacon respawn point saves with the character", practice.BeaconX == left && practice.BeaconBottom == bottom);
+
+        // A request from a player far from the beacon is refused.
+        Vector2 where = player.position;
+        player.position = new Vector2((left + 200) * 16f, bottom * 16f);
+        string refused = PracticeService.BuildArenaFor(player, left, bottom);
+        player.position = where;
+        Check("a build request from a distant player is refused", refused == Language.GetTextValue("Mods.BossPracticeModded.Messages.ArenaRefused"), refused);
+
+        // Mining the beacon takes the arena down but not a tile of the player's own.
+        WorldGen.PlaceTile(left + 20, bottom, TileID.Stone, mute: true, forced: true);
+        WorldGen.KillTile(left, bottom - 2, noItem: true);
+        Check("mining the beacon removes the arena", PracticeArena.StandingCount(left, bottom) == 0, "standing=" + PracticeArena.StandingCount(left, bottom));
+        player.position = new Vector2((left + 60) * 16f, (bottom - 30) * 16f);
+        practice.ReturnToBeacon();
+        Check("a mined beacon no longer pulls the player back", player.position.X == (left + 60) * 16f && practice.BeaconX < 0);
+        Check("mining the beacon leaves other tiles", Main.tile[left + 20, bottom].TileType == TileID.Stone && Main.tile[left, bottom + 1].HasTile);
+        for (int x = left - 40; x <= left + 40; x++)
+        {
+            for (int y = bottom - 40; y <= bottom + 4; y++)
+                WorldGen.KillTile(x, y, noItem: true);
+        }
     }
 
     private static bool IsLocalised(string key)
