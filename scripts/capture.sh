@@ -2,6 +2,64 @@
 # Rebuilds docs/screenshots from a fresh fixed-seed world with the mod and the test-only capture helper loaded.
 # Runs the tModLoader client on its own Xvfb display with a repo-local profile; never the user's display or saves.
 set -euo pipefail
+# Steam needs a D-Bus session bus. When the caller has none and dbus-daemon is
+# available, start and own a private no-fork session daemon, export its address,
+# and stop and reap it from cleanup. The daemon PID is $!, never parsed text.
+private_bus_pid=
+private_bus_address=
+bus_address_file=
+cleanup_private_bus() {
+  if [[ ${private_bus_pid:-} =~ ^[0-9]+$ ]]; then
+    kill -TERM "$private_bus_pid" 2>/dev/null || true
+    wait "$private_bus_pid" 2>/dev/null || true
+  fi
+  private_bus_pid=
+  if [[ -n ${bus_address_file:-} ]]; then
+    rm -f "$bus_address_file"
+    bus_address_file=
+  fi
+}
+if [[ -z ${DBUS_SESSION_BUS_ADDRESS:-} ]] && command -v dbus-daemon >/dev/null 2>&1; then
+  private_bus_pending=
+  request_private_bus_stop() {
+    private_bus_pending=$1
+    if [[ ${private_bus_pid:-} =~ ^[0-9]+$ ]]; then
+      kill -TERM "$private_bus_pid" 2>/dev/null || true
+    fi
+  }
+  trap cleanup_private_bus EXIT
+  trap 'request_private_bus_stop 130' INT
+  trap 'request_private_bus_stop 143' TERM
+  bus_address_file=$(mktemp "${TMPDIR:-/tmp}/capture-dbus-address.XXXXXX")
+  dbus-daemon --session --nofork --print-address=1 > "$bus_address_file" 2>/dev/null &
+  private_bus_pid=$!
+  trap 'cleanup_private_bus; exit 130' INT
+  trap 'cleanup_private_bus; exit 143' TERM
+  if [[ -n ${private_bus_pending:-} ]]; then
+    cleanup_private_bus
+    exit "$private_bus_pending"
+  fi
+  set +e
+  for _ in {1..200}; do
+    [[ -s $bus_address_file ]] && break
+    kill -0 "$private_bus_pid" 2>/dev/null || break
+    sleep 0.05
+  done
+  if [[ -s $bus_address_file ]]; then
+    if ! IFS= read -r private_bus_address < "$bus_address_file"; then
+      private_bus_address=
+    fi
+  fi
+  set -e
+  rm -f "$bus_address_file"
+  bus_address_file=
+  if [[ -z ${private_bus_address:-} || ! ${private_bus_pid:-} =~ ^[0-9]+$ ]]; then
+    cleanup_private_bus
+    echo "could not start private D-Bus session" >&2
+    exit 1
+  fi
+  export DBUS_SESSION_BUS_ADDRESS="$private_bus_address"
+fi
 cd "$(dirname "$0")/.."
 
 export DOTNET_ROOT="${DOTNET_ROOT:-$HOME/.dotnet}"
@@ -154,7 +212,8 @@ client_pid=
 gen_pid=
 cleanup() {
   set +e
-  trap - EXIT INT TERM
+  trap '' INT TERM
+  trap - EXIT
   if [[ -n ${gen_pid:-} ]] && kill -0 "$gen_pid" 2>/dev/null; then
     kill "$gen_pid" 2>/dev/null
     wait "$gen_pid" 2>/dev/null
@@ -188,8 +247,11 @@ cleanup() {
       wait "$steam_xvfb_pid" 2>/dev/null || true
     fi
   fi
+  cleanup_private_bus
 }
-trap cleanup EXIT INT TERM
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 # Generate a fresh small world on a dedicated server so the client opens the same fixed scene.
 genlog=$save/gen.log
