@@ -212,7 +212,8 @@ client_pid=
 gen_pid=
 cleanup() {
   set +e
-  trap - EXIT INT TERM
+  trap '' INT TERM
+  trap - EXIT
   if [[ -n ${gen_pid:-} ]] && kill -0 "$gen_pid" 2>/dev/null; then
     kill "$gen_pid" 2>/dev/null
     wait "$gen_pid" 2>/dev/null
@@ -248,7 +249,9 @@ cleanup() {
   fi
   cleanup_private_bus
 }
-trap cleanup EXIT INT TERM
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 # Generate a fresh small world on a dedicated server so the client opens the same fixed scene.
 genlog=$save/gen.log
