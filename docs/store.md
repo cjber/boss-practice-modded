@@ -1,14 +1,14 @@
 [![Source on GitHub](https://img.shields.io/badge/source-GitHub-181717?logo=github)](https://github.com/cjber/boss-practice-modded) [![Discord](https://img.shields.io/badge/help-Discord-5865F2?logo=discord&logoColor=white)](https://discord.gg/FpHugGxRJY)
 
-Practise any Terraria boss from the phase you keep dying at. Press P, pick a boss, choose a starting phase or health, and fight it as many times as you like. Place a Practice Beacon to build an arena and respawn beside it.
+Practise any Terraria boss from the point you keep dying at. Press P, pick a boss, choose a starting health or phase preset, and fight it as many times as you like. Place a Practice Beacon to build an arena and respawn beside it.
 
 ## Fight in your own arena
 
-The Practice Beacon builds three rows of platforms with a campfire on the middle row and a heart lantern above it, so you have room to dodge and a little regeneration while you learn the pattern. Here the Eye of Cthulhu starts in its toothy second phase at 49% health.
+The Practice Beacon builds three rows of platforms with a campfire on the middle row and a heart lantern above it, so you have room to dodge and a little regeneration while you learn the pattern. Here the Eye of Cthulhu is spawned with the Phase 2 preset at just under 50% health.
 
 ![Eye of Cthulhu in its second phase over a beacon arena, with the boss bar and spawn message](https://raw.githubusercontent.com/cjber/boss-practice-modded/main/docs/screenshots/arena-fight.png)
 
-Eye of Cthulhu spawned at the Phase 2 preset over a beacon arena, with the spawn message in chat.
+Eye of Cthulhu spawned with the Phase 2 preset over a beacon arena, with the spawn message in chat.
 
 ## Place a Practice Beacon
 
@@ -20,7 +20,7 @@ The beacon and its arena in daylight. Each time you respawn, you return to the b
 
 ## Pick any boss
 
-Press P to open the list of every loaded boss, vanilla or modded. A boss made of several parts is one entry: the Twins spawn as both eyes and the Moon Lord is one fight. Start at Phase 1, Phase 2 (under 50%), Phase 3 (under 25%) or Final (under 10%).
+Press P to open the list of every loaded boss, vanilla or modded. A boss made of several parts is one entry: the Twins spawn as both eyes and the Moon Lord is one fight. Choose Phase 1 (full health), Phase 2 (just under 50%), Phase 3 (just under 25%) or Final (just under 10%). The boss controls its phase changes.
 
 ![Boss Practice menu with Eye of Cthulhu selected and the Phase 2 preset chosen](https://raw.githubusercontent.com/cjber/boss-practice-modded/main/docs/screenshots/menu.png)
 
@@ -28,7 +28,7 @@ The menu lists every loaded boss. Eye of Cthulhu is selected, with its phase pre
 
 ## Time every attempt
 
-Each attempt is timed. The mod keeps your attempts, last result and best clear time for every boss and starting phase, saved in your character, and the active boss panel has jump buttons to move the boss to another phase mid-fight. Practice drops no loot and sets no boss-defeat flags, so it never moves your world forward.
+Each attempt is timed. The mod keeps your attempts, last result and best clear time for every boss and starting preset, saved in your character, and the active boss panel has phase preset buttons that set the boss's health mid-fight. The boss controls its phase changes. Practice drops no loot and sets no boss-defeat flags, so it never moves your world forward.
 
 ![Active boss panel showing the attempt timer and a saved best time](https://raw.githubusercontent.com/cjber/boss-practice-modded/main/docs/screenshots/active-boss.png)
 
@@ -36,7 +36,7 @@ The panel shows the running attempt timer. The best time comes from an earlier c
 
 ## Find a boss fast
 
-Type in the search box or use the mod filter to narrow the list as you go. Skeletron is one entry, whichever of its parts you fight. Chat commands do the same job: `/practice list [mod]`, `/practice <boss> [health%] [phase <1-4>]`, `/practice phase <1-4>`, `/practice clear`, `/practice records [boss]` and `/practice resetrecords [boss]`.
+Type in the search box or use the mod filter to narrow the list as you go. Skeletron is one entry, whichever of its parts you fight. Chat commands do the same job, and phase arguments use the same health presets: `/practice list [mod]`, `/practice <boss> [health%] [phase <1-4>]`, `/practice phase <1-4>`, `/practice clear`, `/practice records [boss]` and `/practice resetrecords [boss]`.
 
 ![Searching the boss list for skel shows Skeletron once](https://raw.githubusercontent.com/cjber/boss-practice-modded/main/docs/screenshots/search.png)
 
@@ -44,7 +44,7 @@ Searching for skel finds Skeletron.
 
 ## Settings
 
-Turn on auto respawn to restart the same boss at the same phase after you die, with a delay you choose. Arena cleanup removes other hostile enemies when a practice fight starts or ends. Town NPCs, critters and target dummies stay.
+Turn on auto respawn to restart the same boss with the same starting health or preset after you die, with a delay you choose. Arena cleanup removes other hostile enemies when a practice fight starts or ends. Town NPCs, critters and target dummies stay.
 
 ![Boss Practice Modded settings page](https://raw.githubusercontent.com/cjber/boss-practice-modded/main/docs/screenshots/config.png)
 
@@ -52,7 +52,7 @@ Settings for auto respawn, the respawn delay and clearing other enemies.
 
 ## Compatibility
 
-tModLoader for Terraria 1.4.4. Modded bosses appear when their mod is enabled and their NPC counts as a boss. Modded bosses have no shared phase API, so presets use health thresholds. For multiplayer, enable the mod on the server and on every client; practice settings apply to everyone in the world, and the server builds a beacon's arena only when the player is within 12 tiles of it. Multiplayer is covered by headless server checks but was not tested with a second client.
+tModLoader for Terraria 1.4.4. Modded bosses appear when their mod is enabled and their NPC counts as a boss. Modded bosses have no shared phase API, so phase presets set health thresholds and the boss controls its phase changes. For multiplayer, enable the mod on the server and on every client. Practice settings apply to everyone in the world, and the server builds a beacon's arena only when the player is within 12 tiles of it. Multiplayer is covered by headless server checks but was not tested with a second client.
 
 ## Support
 

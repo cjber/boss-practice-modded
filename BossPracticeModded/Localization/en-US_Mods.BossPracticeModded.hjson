@@ -2,18 +2,18 @@ Keybinds.OpenMenu.DisplayName: Open Boss Practice
 
 UI: {
 	Title: Boss Practice
-	Subtitle: Spawn any loaded boss, vanilla or modded, and choose the phase it starts in.
+	Subtitle: Spawn any loaded boss, vanilla or modded, at a chosen starting health.
 	SearchPlaceholder: Search bosses or mods
 	FilterAll: All bosses
 	FilterVanilla: Vanilla
 	FilterMod: Mod: {0}
 	Count: "{0} of {1} bosses"
 	Empty: No bosses match your search.
-	SelectHint: Pick a boss to spawn at the phase you choose.
+	SelectHint: Pick a boss to spawn at a chosen starting health.
 	SelectHintDetail: Bosses from every enabled mod show up here automatically.
 	SourceVanilla: Source: Terraria (vanilla)
 	SourceMod: Source: {0}
-	StartPhase: Start phase
+	StartPhase: Start health
 	Phase1: Phase 1
 	Phase2: Phase 2
 	Phase3: Phase 3
@@ -21,8 +21,8 @@ UI: {
 	PercentFull: "{0}%"
 	PercentBelow: <{0}%
 	PhaseButton: "{0} {1}"
-	PhaseFullInfo: Phase 1 starts the boss at full health.
-	PhaseBelowInfo: "{0} starts the boss just under {1}% health so it enters that phase straight away."
+	PhaseFullInfo: Phase 1 sets health to 100%. The boss controls phase changes.
+	PhaseBelowInfo: "{0} sets health just below {1}%. The boss controls phase changes."
 	Spawn: Spawn boss
 	ActiveTitle: Active practice boss
 	NoActiveBoss: No practice boss active.
@@ -30,21 +30,21 @@ UI: {
 	RespawningAt: Next attempt starts at {0}% health.
 	RespawningBelow: Next attempt starts just under {0}% health.
 	ActiveHealth: Health {0} / {1} ({2}%)
-	JumpLabel: Jump active boss to phase
+	JumpLabel: Set active boss health
 	Despawn: Despawn
 	SpawnRequested: Asked the server to spawn {0}.
-	JumpRequested: Asked the server to jump the active boss.
+	JumpRequested: Asked the server to set the active boss health.
 	ClearRequested: Asked the server to despawn the practice boss.
 	NoActiveStatus: There is no active practice boss.
 	NoPhasesInfo: "{0} has no phases, so it always starts at full health."
-	NoPhasesJump: Phase jumps are off for this boss.
+	NoPhasesJump: Setting health is off for this boss.
 	ActiveTimer: Attempt {0}: {1} (best {2})
 	ActiveTimerOver: Last attempt: {0} (best {1})
 	NoBest: none yet
 	RecordsTitle: Your records
 	ResetRecord: Reset records
 	RecordsNone: No attempts yet.
-	RecordsSummary: "{0} attempts, {1} cleared, {2} deaths"
+	RecordsSummary: Attempts {0}   Clears {1}   Deaths {2}
 	RecordsBestEntry: "{0} {1}"
 	RecordsBest: Best: {0}
 	RecordsNoBest: No clears yet.
@@ -70,10 +70,10 @@ Messages: {
 	PlayerDead: You cannot spawn a practice boss while dead.
 	SpawnFailed: Could not spawn {0}; no free NPC slot.
 	Spawned: Spawned {0} at {1}% health.
-	Jumped: Jumped {0} to {1}% health.
+	Jumped: Set {0} to {1}% health.
 	Cleared: Practice boss despawned.
 	NeedsUnderworld: "{0} only spawns in the Underworld. Travel there first."
-	NoPhases: "{0} has no phases to start in. It can only start at full health."
+	NoPhases: "{0} has no phases, so it can only start at full health."
 	ArenaBuilt: Respawn point set. The practice arena stands around the beacon.
 	ArenaPartial: Respawn point set. {0} of {1} arena pieces stand; tiles already there block the rest.
 	ArenaRefused: Stand next to a Practice Beacon to build its arena.
@@ -95,14 +95,14 @@ Tiles.PracticeBeaconTile.MapEntry: Practice Beacon
 
 Command: {
 	Usage: /practice list [mod] | /practice <boss> [health%] [phase <1-4>] | /practice phase <1-4> | /practice clear | /practice records [boss] | /practice resetrecords [boss]
-	Description: Spawn a vanilla or modded boss at a chosen phase or health, jump its phase, or despawn it.
+	Description: Spawn a boss at a chosen health, set the active boss health with a phase preset, or despawn it. The boss controls phase changes.
 	AllSources: all loaded bosses
 	ListHeader: Bosses matching '{0}' ({1}):
 	ListNone: No bosses match '{0}'.
 	ListEntryMod: "{0} ({1})"
 	ListMore: ... and {0} more.
 	LookupNotFound: No boss matches '{0}'. Try /practice list.
-	RecordLine: "{0}: {1} attempts, {2} cleared, {3} deaths"
+	RecordLine: "{0}: Attempts {1}   Clears {2}   Deaths {3}"
 	RecordBest: "{0}: {1}"
 	RecordsNone: No records yet. Clear a practice boss to set one.
 	RecordNone: No records for {0} yet.
@@ -112,9 +112,9 @@ Command: {
 
 	Errors: {
 		ClearArgs: clear takes no arguments.
-		PhaseUsage: Use /practice phase <1-4>.
-		PhaseRange: Phase must be 1 to 4.
-		BothPercentAndPhase: Use either a health percent or a phase, not both.
+		PhaseUsage: Use /practice phase <1-4> to set the active boss health.
+		PhaseRange: Phase preset must be 1 to 4.
+		BothPercentAndPhase: Use either a health percent or a phase preset, not both.
 		PercentRange: Health percent must be 1 to 100.
 		BossMissing: Enter a boss name. See /practice help.
 	}
@@ -126,7 +126,7 @@ Configs: {
 
 		AutoRespawn: {
 			Label: Respawn the boss after an attempt
-			Tooltip: Respawn the same boss at the same phase after you or the boss die. Turn off to spawn bosses one at a time.
+			Tooltip: Respawn the same boss at the same starting health after you or the boss die. Turn off to spawn bosses one at a time.
 		}
 
 		RespawnDelaySeconds: {
