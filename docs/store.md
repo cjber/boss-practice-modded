@@ -1,6 +1,6 @@
 [![Source on GitHub](https://img.shields.io/badge/source-GitHub-181717?logo=github)](https://github.com/cjber/boss-practice-modded) [![Discord](https://img.shields.io/badge/help-Discord-5865F2?logo=discord&logoColor=white)](https://discord.gg/FpHugGxRJY)
 
-Practise any Terraria boss from the point you keep dying at. Press P, pick a boss, choose a starting health or phase preset, and fight it as many times as you like. Place a Practice Beacon to build an arena and respawn beside it.
+Practise any Terraria boss from the point you keep dying at. Press P, pick a boss, choose a health preset, and fight it as many times as you like. Place a Practice Beacon to build an arena and respawn beside it.
 
 ## Fight in your own arena
 
@@ -28,7 +28,7 @@ The menu lists every loaded boss. Eye of Cthulhu is selected, with its phase pre
 
 ## Time every attempt
 
-Each attempt is timed. The mod keeps your attempts, last result and best clear time for every boss and starting preset, saved in your character, and the active boss panel has phase preset buttons that set the boss's health mid-fight. The boss controls its phase changes. Practice drops no loot and sets no boss-defeat flags, so it never moves your world forward.
+Each attempt is timed. Your character keeps attempts and the last result for each boss, with separate best clear times for each starting preset. Use the active boss panel to set health mid-fight. The boss controls its phase changes. Practice drops no loot and sets no boss-defeat flags, so it never moves your world forward.
 
 ![Active boss panel showing the attempt timer and a saved best time](https://raw.githubusercontent.com/cjber/boss-practice-modded/main/docs/screenshots/active-boss.png)
 
@@ -36,7 +36,7 @@ The panel shows the running attempt timer. The best time comes from an earlier c
 
 ## Find a boss fast
 
-Type in the search box or use the mod filter to narrow the list as you go. Skeletron is one entry, whichever of its parts you fight. Chat commands do the same job, and phase arguments use the same health presets: `/practice list [mod]`, `/practice <boss> [health%] [phase <1-4>]`, `/practice phase <1-4>`, `/practice clear`, `/practice records [boss]` and `/practice resetrecords [boss]`.
+Type in the search box or use the mod filter to narrow the list as you go. Skeletron is one entry, whichever of its parts you fight. Use chat to choose a custom health percentage or one of the same presets. `/practice list [mod]`, `/practice <boss> [health%] [phase <1-4>]`, `/practice phase <1-4>`, `/practice clear`, `/practice records [boss]` and `/practice resetrecords [boss]`.
 
 ![Searching the boss list for skel shows Skeletron once](https://raw.githubusercontent.com/cjber/boss-practice-modded/main/docs/screenshots/search.png)
 
