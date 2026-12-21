@@ -9,6 +9,11 @@ All notable changes to this project are documented here. The format follows
 
 - Gallery screenshots show the full ground and settings background in daylight.
 
+### Fixed
+
+- Phase presets set starting health and let the boss control its phase changes, with matching start and jump wording.
+- Records in the panel and chat use count-neutral labels.
+
 ## [1.3.0] - 2026-12-18
 
 ### Added

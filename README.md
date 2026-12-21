@@ -1,6 +1,6 @@
 # Boss Practice Modded
 
-Practise any Terraria boss from the phase you keep dying at. Press P, pick a boss, choose a starting phase or health, and fight it as many times as you like. Your attempts and best times are saved.
+Practise any Terraria boss from the point you keep dying at. Press P, pick a boss, choose a health preset, and fight it as many times as you like. Phase presets set starting health. The boss controls its phase changes. Your attempts and best times are saved.
 
 [![CI](https://github.com/cjber/boss-practice-modded/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/boss-practice-modded/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/cjber/boss-practice-modded)](https://github.com/cjber/boss-practice-modded/releases)
@@ -17,16 +17,16 @@ To build from source you need the .NET 8 SDK. Run `scripts/gate.sh` and copy `di
 
 1. Enter a world and press P (rebindable in Settings > Controls).
 2. Pick a boss from the list. Type in the search box, or use the arrows above the list to filter by mod.
-3. Choose a starting phase and click Spawn boss.
-4. Fight. The active boss panel shows health, the attempt timer and the phase-jump buttons.
+3. Choose a health preset and click Spawn boss.
+4. Fight. The active boss panel shows health, the attempt timer and the phase preset buttons that set the boss's health.
 
 ## Fight in your own arena
 
-The Practice Beacon builds three rows of platforms with a campfire on the middle row and a heart lantern above it, so you have room to dodge and a little regeneration while you learn the pattern. Here the Eye of Cthulhu starts in its toothy second phase at 49% health.
+The Practice Beacon builds three rows of platforms with a campfire on the middle row and a heart lantern above it, so you have room to dodge and a little regeneration while you learn the pattern. Here the Eye of Cthulhu is spawned with the Phase 2 preset at just under 50% health.
 
 ![Eye of Cthulhu in its second phase over a beacon arena, with the boss bar and spawn message](docs/screenshots/arena-fight.png)
 
-Eye of Cthulhu spawned at the Phase 2 preset over a beacon arena, with the spawn message in chat.
+Eye of Cthulhu spawned with the Phase 2 preset over a beacon arena, with the spawn message in chat.
 
 ## Place a Practice Beacon
 
@@ -38,7 +38,7 @@ The beacon and its arena in daylight. Each time you respawn, you return to the b
 
 ## Pick any boss
 
-Press P to open the list of every loaded boss, vanilla or modded. A boss made of several parts is one entry: the Twins spawn as both eyes and the Moon Lord is one fight. Start at Phase 1, Phase 2 (under 50%), Phase 3 (under 25%) or Final (under 10%).
+Press P to open the list of every loaded boss, vanilla or modded. A boss made of several parts is one entry: the Twins spawn as both eyes and the Moon Lord is one fight. Choose Phase 1 (full health), Phase 2 (just under 50%), Phase 3 (just under 25%) or Final (just under 10%). The boss controls its phase changes.
 
 ![Boss Practice menu with Eye of Cthulhu selected and the Phase 2 preset chosen](docs/screenshots/menu.png)
 
@@ -46,7 +46,7 @@ The menu lists every loaded boss. Eye of Cthulhu is selected, with its phase pre
 
 ## Time every attempt
 
-Each attempt is timed. The mod keeps your attempts, last result and best clear time for every boss and starting phase, saved in your character, and the active boss panel has jump buttons to move the boss to another phase mid-fight. Practice drops no loot and sets no boss-defeat flags, so it never moves your world forward.
+Each attempt is timed. Your character keeps attempts and the last result for each boss, with separate best clear times for each starting preset. Use the active boss panel to set health mid-fight. The boss controls its phase changes. Practice drops no loot and sets no boss-defeat flags, so it never moves your world forward.
 
 ![Active boss panel showing the attempt timer and a saved best time](docs/screenshots/active-boss.png)
 
@@ -54,7 +54,7 @@ The panel shows the running attempt timer. The best time comes from an earlier c
 
 ## Find a boss fast
 
-Type in the search box or use the mod filter to narrow the list as you go. Skeletron is one entry, whichever of its parts you fight. Chat commands do the same job: `/practice list [mod]`, `/practice <boss> [health%] [phase <1-4>]`, `/practice phase <1-4>`, `/practice clear`, `/practice records [boss]` and `/practice resetrecords [boss]`.
+Type in the search box or use the mod filter to narrow the list as you go. Skeletron is one entry, whichever of its parts you fight. Use chat to choose a custom health percentage or one of the same presets. `/practice list [mod]`, `/practice <boss> [health%] [phase <1-4>]`, `/practice phase <1-4>`, `/practice clear`, `/practice records [boss]` and `/practice resetrecords [boss]`.
 
 ![Searching the boss list for skel shows Skeletron once](docs/screenshots/search.png)
 
@@ -62,7 +62,7 @@ Searching for skel finds Skeletron.
 
 ## Settings
 
-Turn on auto respawn to restart the same boss at the same phase after you die, with a delay you choose. Arena cleanup removes other hostile enemies when a practice fight starts or ends. Town NPCs, critters and target dummies stay.
+Turn on auto respawn to restart the same boss with the same starting health or preset after you die, with a delay you choose. Arena cleanup removes other hostile enemies when a practice fight starts or ends. Town NPCs, critters and target dummies stay.
 
 ![Boss Practice Modded settings page](docs/screenshots/config.png)
 
@@ -70,11 +70,11 @@ Settings for auto respawn, the respawn delay and clearing other enemies.
 
 ## Records
 
-Records are saved in your character, per boss and per starting phase, so they follow the character between worlds. A run from a custom health percent counts as an attempt but has no best time. In multiplayer, the server works out the result and sends it to the player the boss was spawned for. That player's game saves the record and prints the chat lines, and the `/practice records` commands read only your own character. Turn the chat lines off in the client config. Jumping the active boss to another phase starts a new attempt from that phase. Removing the mod leaves your character loadable.
+Records follow your character between worlds. A run from a custom health percent counts as an attempt but has no best time. In multiplayer, the server works out the result and sends it to the player the boss was spawned for. That player's game saves the record and prints the chat lines, and the `/practice records` commands read only your own character. Turn the chat lines off in the client config. Setting the active boss to another phase preset changes its health and starts a new attempt from that preset. Removing the mod leaves your character loadable.
 
 ## Compatibility
 
-tModLoader for Terraria 1.4.4. Modded bosses appear when their mod is enabled and their NPC counts as a boss. Modded bosses have no shared phase API, so presets use health thresholds. For multiplayer, enable the mod on the server and on every client; practice settings apply to everyone in the world, and the server builds a beacon's arena only when the player is within 12 tiles of it. Multiplayer is covered by headless server checks but was not tested with a second client.
+tModLoader for Terraria 1.4.4. Modded bosses appear when their mod is enabled and their NPC counts as a boss. Modded bosses have no shared phase API, so phase presets set health thresholds and the boss controls its phase changes. For multiplayer, enable the mod on the server and on every client. Practice settings apply to everyone in the world, and the server builds a beacon's arena only when the player is within 12 tiles of it. Multiplayer is covered by headless server checks but was not tested with a second client.
 
 ## Support
 

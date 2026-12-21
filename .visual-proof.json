@@ -1,26 +1,26 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "9a4102f402a76af4385ef0163433cf7308a4f65ec86680ba3c97a09064cda22a",
-  "source_commit": "e896b232752014c44a76512b2440835745adced8",
+  "input_digest": "8317665102a9661fdbc2c909b596010be58b0f3c80ef9df392ed274ee92f92d2",
+  "source_commit": "5cbcc202bf8355467a8ff97654b5b0f0068796ce",
   "capture": {
     "script": "scripts/capture.sh",
     "where": "local",
-    "finished_at": "2026-12-21T09:02:49Z"
+    "finished_at": "2026-12-21T18:54:03Z"
   },
   "review": {
-    "reviewer": "model:deepseek-v4.1-flash",
-    "reviewed_at": "2026-12-21T09:03:16Z",
+    "reviewer": "model:gpt-6",
+    "reviewed_at": "2026-12-21T18:54:23Z",
     "coverage": {
       "verdict": "pass",
-      "note": "Arena fight, beacon and arena, boss menu with phase presets, active attempt timer and records, search filter, and settings for auto respawn, delay and clearing enemies are shown. The /practice chat commands mirror the menu and search controls shown."
+      "note": "The captures cover spawning, searching, active attempts, arena combat, beacon placement and settings."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/active-boss.png",
       "kind": "capture",
-      "sha256": "deaca53a68064994bd8538785ce3723c43601586db10dbb2bd754cafff2c9b02",
+      "sha256": "f3433f9a1bff6ac7ac81ca9d244e5551d808ca84933386e70ce62eb9aaee43e3",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -29,14 +29,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Active boss panel with Eye of Cthulhu health, running attempt timer, saved best time, phase jump buttons and the boss in frame on the right over lit ground."
+      "note": "Boss, hit points and running attempt remain visible with best time in the panel."
     },
     {
       "path": "docs/screenshots/arena-fight.png",
       "kind": "capture",
-      "sha256": "92b93655adfd846f3340c11d71ddb3f9edfbd5e4d9d2c0e4cf280ed0b912c239",
+      "sha256": "443bc8ec1675ee2d71e29c0d2b391eee55605f518bbc262882f4f6bdda8532be",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -45,14 +46,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Eye of Cthulhu at 49% health in its second phase above the beacon arena, with platform rows, campfires, heart lanterns, the player and the spawn chat line; lit dirt fills the lower frame."
+      "note": "Lead. The Eye, beacon, player, campfire, health bar and 49% chat message read clearly."
     },
     {
       "path": "docs/screenshots/beacon.png",
       "kind": "capture",
-      "sha256": "c629d69f3cce46a9adf4ea7854bd1fd46b5ea3e67755662356a6eeb59531fdcf",
+      "sha256": "7c1d4cf11c66ad6bd74c74c02e6c431b1bb8401556655052b44005e88672a57d",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -61,14 +63,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Practice Beacon beside the player with a torch and the arena platform and campfire above, in daylight with the ground lit to the bottom edge."
+      "note": "Red eye emblem and base stand clear of the nearby torch and character."
     },
     {
       "path": "docs/screenshots/config.png",
       "kind": "capture",
-      "sha256": "0513638774f900e383a4f2fbdf0c6980bf74664309425bd7c68202f81e18c485",
+      "sha256": "93451c586913c54c755f3ec96806baebd9cc18b7d64270fbbf3fd5ef07ec7577",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -77,14 +80,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Settings page with Respawn the boss after an attempt, Respawn delay in seconds and Clear other enemies over a daylight scene with no black lower band."
+      "note": "Respawn controls and cleanup switch are legible against the forest."
     },
     {
       "path": "docs/screenshots/menu.png",
       "kind": "capture",
-      "sha256": "f8c11f8802a81fb3f8e885f1d79c52fdd8974ca2a271e07bcab4e784d862403b",
+      "sha256": "f24475605c4895798ff80de28b20ee52cbc27dcf3de7fe732cb9c9b4ac7a28a1",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -93,14 +97,15 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Boss Practice menu with Eye of Cthulhu selected, Phase 2 preset highlighted and all controls inside the panel over a sunlit forest clearing with lit ground."
+      "note": "Selected Eye of Cthulhu and the under 50% explanation clear the controls and record counters."
     },
     {
       "path": "docs/screenshots/search.png",
       "kind": "capture",
-      "sha256": "5b70a9d312fb7833d81d9edca196796ea4a4d9be94befb06122302d68f8ca526",
+      "sha256": "51e4dad86361e6cfb1b60849c30ce82d606b6b041047cc12bb25869ecafc5654",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -109,9 +114,10 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass"
+        "LOOK-8": "pass",
+        "LOOK-9": "pass"
       },
-      "note": "Search for skel narrowing the list to Skeletron and Skeletron Prime, with Phase 3 highlighted and the panel clear over lit ground."
+      "note": "Two matches remain for skel and the under 25% option is highlighted."
     },
     {
       "path": "media/icon-400.png",
@@ -120,7 +126,7 @@
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "Hand-placed pixel beacon on a flat navy background, no text, gradient or glow, readable at 64 px."
+      "note": "The eye and beacon remain distinct at 64 pixels."
     }
   ]
 }

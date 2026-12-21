@@ -1,1 +1,1 @@
-Practise any boss from the phase you choose. Press P, pick a vanilla or modded boss, start it at a phase or health, and keep your attempts and best times. Multi-part bosses are one fight, and practice drops no loot and sets no world flags.
+Practise any boss at a health preset you choose. Press P, pick a vanilla or modded boss, start it, and keep your attempts and best times. Phase presets set starting health. The boss controls its phase changes. Multi-part bosses are one fight, and practice drops no loot and sets no world flags.
