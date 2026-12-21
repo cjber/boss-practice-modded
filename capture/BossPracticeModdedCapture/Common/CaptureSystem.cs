@@ -250,8 +250,9 @@ public class CaptureSystem : ModSystem
         player.selectedItem = 0;
         PlacePlayer(player);
         // Zoom and the tiles the focus sits above the floor put the floor on the lower third and the subject mid-frame.
-        zoom = shotIndex == ShotWorld ? 2.2f : shotIndex == ShotBeacon ? 3.2f : shotIndex == ShotActive ? 1.6f : 2f;
-        float focusRise = shotIndex == ShotWorld ? 7f : shotIndex == ShotBeacon ? 2.5f : 3f;
+        // The config opens a paused fancy UI, so its frame keeps the floor near the bottom where daylight still lights it.
+        zoom = shotIndex == ShotWorld ? 2.2f : shotIndex == ShotBeacon || shotIndex == ShotConfig ? 3.2f : shotIndex == ShotActive ? 1.6f : 2f;
+        float focusRise = shotIndex == ShotWorld ? 7f : shotIndex == ShotBeacon ? 2.5f : shotIndex == ShotConfig ? 5.2f : 3f;
         cameraFocus = new Vector2(baseX * 16f + 8f, (groundY - focusRise) * 16f);
         hasCameraFocus = true;
         Mod.Logger.Info($"{Prefix} STAGED {ShotFiles[index]}");
@@ -499,10 +500,16 @@ public class CaptureSystem : ModSystem
     /// <summary>Light for the frame: a soft glow under the ground so the dirt does not fall to black.</summary>
     private void StageLights()
     {
-        for (int x = baseX - 40; x <= baseX + 40; x += 2)
+        // Lighting.AddLight(int, int, ...) takes tile coordinates; fade the glow down the visible ground.
+        // Light every tile: a spaced grid leaves a visible checkerboard in the dirt.
+        for (int x = baseX - 40; x <= baseX + 40; x++)
         {
-            for (int y = groundY + 1; y <= groundY + 22; y += 2)
-                Lighting.AddLight(x * 16 + 8, y * 16 + 8, 1.2f, 1.05f, 0.9f);
+            for (int y = groundY + 1; y <= groundY + 22; y++)
+            {
+                float depth = MathHelper.Clamp((y - groundY) / 14f, 0f, 1f);
+                float light = MathHelper.Lerp(0.5f, 0.22f, depth);
+                Lighting.AddLight(x, y, light, light * 0.9f, light * 0.74f);
+            }
         }
     }
 
@@ -691,7 +698,7 @@ public class CaptureSystem : ModSystem
         for (int x = left; x <= right; x++)
         {
             for (int y = groundY; y <= bottom; y++)
-                SetTile(x, y, y == groundY ? TileID.Grass : y > groundY + 5 ? TileID.Stone : TileID.Dirt);
+                SetTile(x, y, y == groundY ? TileID.Grass : TileID.Dirt);
         }
         for (int x = left; x <= right; x++)
         {

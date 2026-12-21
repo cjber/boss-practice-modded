@@ -147,7 +147,10 @@ fi
 
 cp dist/boss-practice-modded.tmod "$save/Mods/BossPracticeModded.tmod"
 printf '[\n  "BossPracticeModded",\n  "BossPracticeModdedCapture"\n]\n' > "$save/Mods/enabled.json"
-cat > "$save/config.json" <<'EOF'
+# tModLoader shows its first-launch welcome dialog, and waits for a click before loading mods,
+# unless config.json names the version it last launched. Use the pinned version from tml-version.txt.
+source scripts/tml-version.txt
+cat > "$save/config.json" <<EOF
 {
   "Language": "en-US",
   "Fullscreen": false,
@@ -162,6 +165,7 @@ cat > "$save/config.json" <<'EOF'
   "ShowItemText": true,
   "SeenFirstLaunchModderWelcomeMessage": true,
   "ShowFirstLaunchWelcomeMessage": false,
+  "LastLaunchedTModLoaderVersion": "$tml_version",
   "BetaUpgradeWelcomed144": true
 }
 EOF
@@ -350,14 +354,6 @@ run_client() {
     echo "timed out waiting for the capture run" >&2
     tail -n 100 "$clientlog" >&2 || true
     tail -n 40 "$logfile" >&2 || true
-    if [[ $player_only == 1 ]]; then
-      kill -- -"$client_pid" 2>/dev/null || true
-      sleep 1
-      kill -9 -- -"$client_pid" 2>/dev/null || true
-      wait "$client_pid" 2>/dev/null || true
-      client_pid=
-      return 1
-    fi
     exit 1
   fi
   for _ in 1 2 3 4 5; do
@@ -372,12 +368,8 @@ run_client() {
 }
 
 # First client pass creates the Capture player at PostSetupContent, then exits from the main menu.
-# tModLoader stalls on its very first launch into an empty save directory and starts normally on the
-# next one, so the first pass is retried with a short deadline.
-for attempt in 1 2 3; do
-  CAPTURE_CLIENT_TIMEOUT=120 run_client "$save/player.stdout.log" 1 && break
-  [[ $attempt == 3 ]] && { echo "capture player pass failed after 3 starts" >&2; exit 1; }
-done
+# The config above names the pinned tModLoader version so the first launch skips the welcome dialog.
+run_client "$save/player.stdout.log" 1
 # A frame can be rejected (dark, blank, a black band); only those shots are taken again.
 failed=
 for round in 1 2 3; do
