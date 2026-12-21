@@ -73,7 +73,7 @@ Messages: {
 	Jumped: Set {0} to {1}% health.
 	Cleared: Practice boss despawned.
 	NeedsUnderworld: "{0} only spawns in the Underworld. Travel there first."
-	NoPhases: "{0} starts at full health and cannot use health presets."
+	NoPhases: "{0} always starts at full health. You cannot set its health mid-fight."
 	ArenaBuilt: Respawn point set. The practice arena stands around the beacon.
 	ArenaPartial: Respawn point set. {0} of {1} arena pieces stand; tiles already there block the rest.
 	ArenaRefused: Stand next to a Practice Beacon to build its arena.
