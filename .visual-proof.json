@@ -1,16 +1,16 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "b1412a0cbaf92a5d1f84ce0754f2b4dd8580426ad5979ea3e73875866c0a148d",
-  "source_commit": "a101b8ceef92d5f9b741c5f031b9286ba76d1f32",
+  "input_digest": "8154ce850dde8b1c8426d7ed2d91c59bd358a298bdfa40ba0a1a0c793f595313",
+  "source_commit": "41b038c54e22dad7630de58687229d8e8f3e118e",
   "capture": {
     "script": "scripts/capture.sh",
     "where": "local",
-    "finished_at": "2026-12-22T20:22:20Z"
+    "finished_at": "2026-12-22T20:39:56Z"
   },
   "review": {
     "reviewer": "model:claude-sonnet-5-6",
-    "reviewed_at": "2026-12-22T20:22:31Z",
+    "reviewed_at": "2026-12-22T20:40:03Z",
     "coverage": {
       "verdict": "pass",
       "note": "Menu, search, spawn, active fight, beacon and settings are shown; the fix changes no screen"
@@ -20,7 +20,7 @@
     {
       "path": "docs/screenshots/active-boss.png",
       "kind": "capture",
-      "sha256": "c0104f53d6ed426df47524d780de6a12590ac885ac5da22c29996ab1d9f16dce",
+      "sha256": "09dde44b53d115ae284f337ebeb74e9fb9395a810882e9ae1c5db54abb6c8fb6",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -37,7 +37,7 @@
     {
       "path": "docs/screenshots/arena-fight.png",
       "kind": "capture",
-      "sha256": "e966010606b114110650e80ed59ed35572b9c63b02d76df0d76a87f871cfed20",
+      "sha256": "62c09ee11ab184287a6885c68103f0dbf3fcd169ab121192064fca8e656903b5",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -54,7 +54,7 @@
     {
       "path": "docs/screenshots/beacon.png",
       "kind": "capture",
-      "sha256": "854701222b021f76ccf832b44944d72cbf7bc77f5e0f6851c90bf655a182f021",
+      "sha256": "a8eee640b08d28d67fa9746d573c59dd791858227e6f55152f3f16ea88d0b252",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -71,7 +71,7 @@
     {
       "path": "docs/screenshots/config.png",
       "kind": "capture",
-      "sha256": "dd9c4dea86535d91fc6082d9876f8d9e83cd5f39e7844c1298e04551aa3df158",
+      "sha256": "3d6dbd8504b0cb479189d1d213058882c3dae803f91499baa9cf0c60442e4c9a",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -88,7 +88,7 @@
     {
       "path": "docs/screenshots/menu.png",
       "kind": "capture",
-      "sha256": "10b1828a50e33e232ee8afd0fb85de80d471c8dcc7028cdf040242a48bbc574f",
+      "sha256": "fbd10bb4e6824813d320d29710be54e045f39518d2fbb84f2279179e4f41d4ec",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -105,7 +105,7 @@
     {
       "path": "docs/screenshots/search.png",
       "kind": "capture",
-      "sha256": "30943219062b99d99a6983f1a783516e2e063e5d7d6db6d02acebc11af328aa6",
+      "sha256": "0ca7c5871341510641cb340ffe401eefaca6708e6f369829b00221d1bda0d1bb",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
