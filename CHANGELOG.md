@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 ### Fixed
 
 - Killing a practice boss no longer unlocks vanilla achievements or counts as a Bestiary or banner kill.
+- Split worms and adds spawned by boss projectiles stay part of the practice fight, so they give no loot or kill credit.
 
 ## [1.3.1] - 2026-12-21
 

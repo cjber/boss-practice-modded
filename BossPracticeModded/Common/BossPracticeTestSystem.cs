@@ -556,6 +556,39 @@ public class BossPracticeTestSystem : ModSystem
             PracticeService.Clear();
         }
 
+        // A worm that splits rebuilds its NPCs in place, and they stay part of the practice fight.
+        if (system.TryGetEntry(NPCID.EaterofWorldsHead, out BossEntry worm))
+        {
+            PracticeService.Spawn(player, worm, 100, false);
+            TickNpcs(5);
+            var segments = new System.Collections.Generic.List<NPC>();
+            foreach (NPC npc in Main.npc)
+            {
+                if (npc.active && npc.type == NPCID.EaterofWorldsBody)
+                    segments.Add(npc);
+            }
+            if (segments.Count > 2)
+                Kill(segments[segments.Count / 2]);
+            TickNpcs(5);
+            int untagged = UntaggedCount(NPCID.EaterofWorldsHead, NPCID.EaterofWorldsBody, NPCID.EaterofWorldsTail);
+            Check("a split worm stays tagged as practice", segments.Count > 2 && untagged == 0, "untagged=" + untagged);
+            PracticeService.Clear();
+        }
+
+        // Some bosses spawn their adds through a projectile.
+        if (system.TryGetEntry(NPCID.DukeFishron, out BossEntry duke))
+        {
+            PracticeService.Spawn(player, duke, 100, false);
+            if (system.TryGetActive(out NPC fishron, out _))
+            {
+                int index = Projectile.NewProjectile(fishron.GetSource_FromAI(), fishron.Center, Vector2.Zero, ProjectileID.SharknadoBolt, 0, 0f);
+                NPC.NewNPC(Main.projectile[index].GetSource_FromThis(), (int)fishron.Center.X, (int)fishron.Center.Y, NPCID.Sharkron);
+                Main.projectile[index].active = false;
+            }
+            Check("an add spawned by a practice projectile is tagged", ActiveCount(NPCID.Sharkron) == 1 && UntaggedCount(NPCID.Sharkron) == 0);
+            PracticeService.Clear();
+        }
+
         // Every other multi-part fight: all parts are tagged, none escape the despawn.
         CheckEncounter(system, player, NPCID.EaterofWorldsHead, "Eater of Worlds", NPCID.EaterofWorldsHead, NPCID.EaterofWorldsBody, NPCID.EaterofWorldsTail);
         CheckEncounter(system, player, NPCID.TheDestroyer, "The Destroyer", NPCID.TheDestroyer, NPCID.TheDestroyerBody, NPCID.TheDestroyerTail, NPCID.Probe);

@@ -21,7 +21,11 @@ public class PracticeGlobalNpc : GlobalNPC
     /// <summary>Spawned by this mod itself rather than by another practice NPC.</summary>
     public bool Root { get; private set; }
 
-    public override void Load() => On_NPC.NPCLoot += SkipPracticeLoot;
+    public override void Load()
+    {
+        On_NPC.NPCLoot += SkipPracticeLoot;
+        On_NPC.SetDefaultsKeepPlayerInteraction_int_NPCSpawnParams += KeepTag;
+    }
 
     public override void OnSpawn(NPC npc, IEntitySource source)
     {
@@ -31,10 +35,29 @@ public class PracticeGlobalNpc : GlobalNPC
             Root = true;
             return;
         }
-        if (source is EntitySource_Parent { Entity: NPC parent } && parent.TryGetGlobalNPC(out PracticeGlobalNpc owner) && owner.Practice)
+        if (source is EntitySource_Parent parent && IsPractice(parent.Entity))
         {
             Practice = true;
             PracticeService.ApplyStartHealth(npc);
+        }
+    }
+
+    internal static bool IsPractice(Entity entity) => entity switch
+    {
+        NPC npc => npc.TryGetGlobalNPC(out PracticeGlobalNpc tag) && tag.Practice,
+        Projectile projectile => projectile.TryGetGlobalProjectile(out PracticeGlobalProjectile tag) && tag.Practice,
+        _ => false,
+    };
+
+    // Splitting worms and Transform rebuild an NPC in place, which replaces its globals without OnSpawn.
+    private static void KeepTag(On_NPC.orig_SetDefaultsKeepPlayerInteraction_int_NPCSpawnParams orig, NPC npc, int type, NPCSpawnParams spawnParams)
+    {
+        npc.TryGetGlobalNPC(out PracticeGlobalNpc? before);
+        orig(npc, type, spawnParams);
+        if (before is { Practice: true } && npc.TryGetGlobalNPC(out PracticeGlobalNpc after))
+        {
+            after.Practice = true;
+            after.Root = before.Root;
         }
     }
 
