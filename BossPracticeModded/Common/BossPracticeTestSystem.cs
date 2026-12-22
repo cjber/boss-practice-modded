@@ -208,7 +208,7 @@ public class BossPracticeTestSystem : ModSystem
             && boss.life == BossCatalog.CalcStartLife(boss.lifeMax, 50, true);
         Check("spawns the selected boss under the phase threshold", spawned);
         Check("spawned boss targets the player who spawned it", spawned && boss.target == testPlayer.whoAmI);
-        Check("practice boss skips loot, OnKill and boss flags", spawned && !boss.GetGlobalNPC<PracticeGlobalNpc>().PreKill(boss));
+        Check("a practice boss kill adds no Bestiary kill", spawned && !AddsBestiaryKill(boss));
 
         PracticeService.JumpToPhase(25, true);
         bool jumped = system.TryGetActive(out NPC afterJump, out _)
@@ -246,8 +246,11 @@ public class BossPracticeTestSystem : ModSystem
         }
         Check("clear despawns the practice boss", cleared);
         int plainIndex = NPC.NewNPC(new EntitySource_Misc("BossPracticeTest"), (int)testPlayer.Center.X, (int)testPlayer.Center.Y - 100, NPCID.GreenSlime);
-        Check("a non-practice NPC keeps normal death behaviour", Main.npc[plainIndex].GetGlobalNPC<PracticeGlobalNpc>().PreKill(Main.npc[plainIndex]));
+        Check("a non-practice NPC kill adds a Bestiary kill", AddsBestiaryKill(Main.npc[plainIndex]));
         Main.npc[plainIndex].active = false;
+        // Later checks count items on the ground.
+        foreach (Item drop in Main.item)
+            drop.TurnToAir();
 
         PracticeService.Spawn(testPlayer, eye, 500, false);
         Check("out-of-range health clamps to full and is remembered",
@@ -485,6 +488,14 @@ public class BossPracticeTestSystem : ModSystem
         }
     }
 
+    private static bool AddsBestiaryKill(NPC npc)
+    {
+        int before = Main.BestiaryTracker.Kills.GetKillCount(npc);
+        npc.playerInteraction[0] = true;
+        npc.NPCLoot();
+        return Main.BestiaryTracker.Kills.GetKillCount(npc) > before;
+    }
+
     private static void Kill(NPC npc)
     {
         npc.life = 0;
@@ -542,6 +553,39 @@ public class BossPracticeTestSystem : ModSystem
                     stillRunning && system.ActiveWhoAmI < 0 && twinsRecord != null && twinsRecord.Clears >= 1);
                 Check("a practice kill of the Twins drops nothing and sets no flags", !NPC.downedMechBoss2 && !NPC.downedMechBoss1 && ItemsOnGround() == 0);
             }
+            PracticeService.Clear();
+        }
+
+        // A worm that splits rebuilds its NPCs in place, and they stay part of the practice fight.
+        if (system.TryGetEntry(NPCID.EaterofWorldsHead, out BossEntry worm))
+        {
+            PracticeService.Spawn(player, worm, 100, false);
+            TickNpcs(5);
+            var segments = new System.Collections.Generic.List<NPC>();
+            foreach (NPC npc in Main.npc)
+            {
+                if (npc.active && npc.type == NPCID.EaterofWorldsBody)
+                    segments.Add(npc);
+            }
+            if (segments.Count > 2)
+                Kill(segments[segments.Count / 2]);
+            TickNpcs(5);
+            int untagged = UntaggedCount(NPCID.EaterofWorldsHead, NPCID.EaterofWorldsBody, NPCID.EaterofWorldsTail);
+            Check("a split worm stays tagged as practice", segments.Count > 2 && untagged == 0, "untagged=" + untagged);
+            PracticeService.Clear();
+        }
+
+        // Some bosses spawn their adds through a projectile.
+        if (system.TryGetEntry(NPCID.DukeFishron, out BossEntry duke))
+        {
+            PracticeService.Spawn(player, duke, 100, false);
+            if (system.TryGetActive(out NPC fishron, out _))
+            {
+                int index = Projectile.NewProjectile(fishron.GetSource_FromAI(), fishron.Center, Vector2.Zero, ProjectileID.SharknadoBolt, 0, 0f);
+                NPC.NewNPC(Main.projectile[index].GetSource_FromThis(), (int)fishron.Center.X, (int)fishron.Center.Y, NPCID.Sharkron);
+                Main.projectile[index].active = false;
+            }
+            Check("an add spawned by a practice projectile is tagged", ActiveCount(NPCID.Sharkron) == 1 && UntaggedCount(NPCID.Sharkron) == 0);
             PracticeService.Clear();
         }
 

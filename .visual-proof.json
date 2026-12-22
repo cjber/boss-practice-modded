@@ -1,26 +1,26 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "8317665102a9661fdbc2c909b596010be58b0f3c80ef9df392ed274ee92f92d2",
-  "source_commit": "5cbcc202bf8355467a8ff97654b5b0f0068796ce",
+  "input_digest": "8154ce850dde8b1c8426d7ed2d91c59bd358a298bdfa40ba0a1a0c793f595313",
+  "source_commit": "41b038c54e22dad7630de58687229d8e8f3e118e",
   "capture": {
     "script": "scripts/capture.sh",
     "where": "local",
-    "finished_at": "2026-12-21T18:54:03Z"
+    "finished_at": "2026-12-22T20:39:56Z"
   },
   "review": {
-    "reviewer": "model:gpt-6",
-    "reviewed_at": "2026-12-21T18:54:23Z",
+    "reviewer": "model:claude-sonnet-5-6",
+    "reviewed_at": "2026-12-22T20:40:03Z",
     "coverage": {
       "verdict": "pass",
-      "note": "The captures cover spawning, searching, active attempts, arena combat, beacon placement and settings."
+      "note": "Menu, search, spawn, active fight, beacon and settings are shown; the fix changes no screen"
     }
   },
   "images": [
     {
       "path": "docs/screenshots/active-boss.png",
       "kind": "capture",
-      "sha256": "f3433f9a1bff6ac7ac81ca9d244e5551d808ca84933386e70ce62eb9aaee43e3",
+      "sha256": "09dde44b53d115ae284f337ebeb74e9fb9395a810882e9ae1c5db54abb6c8fb6",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -32,12 +32,12 @@
         "LOOK-8": "pass",
         "LOOK-9": "pass"
       },
-      "note": "Boss, hit points and running attempt remain visible with best time in the panel."
+      "note": "Active boss panel with timer and records, boss visible"
     },
     {
       "path": "docs/screenshots/arena-fight.png",
       "kind": "capture",
-      "sha256": "443bc8ec1675ee2d71e29c0d2b391eee55605f518bbc262882f4f6bdda8532be",
+      "sha256": "62c09ee11ab184287a6885c68103f0dbf3fcd169ab121192064fca8e656903b5",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -49,12 +49,12 @@
         "LOOK-8": "pass",
         "LOOK-9": "pass"
       },
-      "note": "Lead. The Eye, beacon, player, campfire, health bar and 49% chat message read clearly."
+      "note": "Phase 2 Eye of Cthulhu over the beacon arena, daylight, spawn line readable"
     },
     {
       "path": "docs/screenshots/beacon.png",
       "kind": "capture",
-      "sha256": "7c1d4cf11c66ad6bd74c74c02e6c431b1bb8401556655052b44005e88672a57d",
+      "sha256": "a8eee640b08d28d67fa9746d573c59dd791858227e6f55152f3f16ea88d0b252",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -66,12 +66,12 @@
         "LOOK-8": "pass",
         "LOOK-9": "pass"
       },
-      "note": "Red eye emblem and base stand clear of the nearby torch and character."
+      "note": "Beacon beside the player on clear ground, daylight"
     },
     {
       "path": "docs/screenshots/config.png",
       "kind": "capture",
-      "sha256": "93451c586913c54c755f3ec96806baebd9cc18b7d64270fbbf3fd5ef07ec7577",
+      "sha256": "3d6dbd8504b0cb479189d1d213058882c3dae803f91499baa9cf0c60442e4c9a",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -83,12 +83,12 @@
         "LOOK-8": "pass",
         "LOOK-9": "pass"
       },
-      "note": "Respawn controls and cleanup switch are legible against the forest."
+      "note": "Three settings with labels and values readable"
     },
     {
       "path": "docs/screenshots/menu.png",
       "kind": "capture",
-      "sha256": "f24475605c4895798ff80de28b20ee52cbc27dcf3de7fe732cb9c9b4ac7a28a1",
+      "sha256": "fbd10bb4e6824813d320d29710be54e045f39518d2fbb84f2279179e4f41d4ec",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -100,12 +100,12 @@
         "LOOK-8": "pass",
         "LOOK-9": "pass"
       },
-      "note": "Selected Eye of Cthulhu and the under 50% explanation clear the controls and record counters."
+      "note": "Menu with Eye of Cthulhu and Phase 2 selected, all text readable"
     },
     {
       "path": "docs/screenshots/search.png",
       "kind": "capture",
-      "sha256": "51e4dad86361e6cfb1b60849c30ce82d606b6b041047cc12bb25869ecafc5654",
+      "sha256": "0ca7c5871341510641cb340ffe401eefaca6708e6f369829b00221d1bda0d1bb",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -117,7 +117,7 @@
         "LOOK-8": "pass",
         "LOOK-9": "pass"
       },
-      "note": "Two matches remain for skel and the under 25% option is highlighted."
+      "note": "Search for skel lists Skeletron once and Skeletron Prime"
     },
     {
       "path": "media/icon-400.png",
@@ -126,7 +126,7 @@
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "The eye and beacon remain distinct at 64 pixels."
+      "note": "Unchanged beacon icon, clear at size"
     }
   ]
 }
