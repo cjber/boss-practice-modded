@@ -20,7 +20,7 @@ tModLoader (Terraria) mod that opens a searchable in-game menu for spawning any 
 - User-facing text lives in `BossPracticeModded/Localization/*.hjson`.
 - The mod build writes to the repo-local `.tml-save/`, never to your own tModLoader data.
 - Attempt and record rules are Terraria-free in `BossPracticeModded/Common/PracticeRecords.cs`; records save per player through `BossPracticePlayer` SaveData/LoadData.
-- Practice spawns are tracked server-side so they leave no loot and set no boss flags; `PracticeGlobalNpc.PreKill` returns false for them.
+- Practice spawns are tracked server-side so they leave no loot and set no boss flags; `PracticeGlobalNpc` skips `NPC.NPCLoot` for them.
 
 ## Standards
 

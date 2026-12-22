@@ -208,7 +208,7 @@ public class BossPracticeTestSystem : ModSystem
             && boss.life == BossCatalog.CalcStartLife(boss.lifeMax, 50, true);
         Check("spawns the selected boss under the phase threshold", spawned);
         Check("spawned boss targets the player who spawned it", spawned && boss.target == testPlayer.whoAmI);
-        Check("practice boss skips loot, OnKill and boss flags", spawned && !boss.GetGlobalNPC<PracticeGlobalNpc>().PreKill(boss));
+        Check("a practice boss kill adds no Bestiary kill", spawned && !AddsBestiaryKill(boss));
 
         PracticeService.JumpToPhase(25, true);
         bool jumped = system.TryGetActive(out NPC afterJump, out _)
@@ -246,8 +246,11 @@ public class BossPracticeTestSystem : ModSystem
         }
         Check("clear despawns the practice boss", cleared);
         int plainIndex = NPC.NewNPC(new EntitySource_Misc("BossPracticeTest"), (int)testPlayer.Center.X, (int)testPlayer.Center.Y - 100, NPCID.GreenSlime);
-        Check("a non-practice NPC keeps normal death behaviour", Main.npc[plainIndex].GetGlobalNPC<PracticeGlobalNpc>().PreKill(Main.npc[plainIndex]));
+        Check("a non-practice NPC kill adds a Bestiary kill", AddsBestiaryKill(Main.npc[plainIndex]));
         Main.npc[plainIndex].active = false;
+        // Later checks count items on the ground.
+        foreach (Item drop in Main.item)
+            drop.TurnToAir();
 
         PracticeService.Spawn(testPlayer, eye, 500, false);
         Check("out-of-range health clamps to full and is remembered",
@@ -483,6 +486,14 @@ public class BossPracticeTestSystem : ModSystem
                     Main.npc[i].UpdateNPC(i);
             }
         }
+    }
+
+    private static bool AddsBestiaryKill(NPC npc)
+    {
+        int before = Main.BestiaryTracker.Kills.GetKillCount(npc);
+        npc.playerInteraction[0] = true;
+        npc.NPCLoot();
+        return Main.BestiaryTracker.Kills.GetKillCount(npc) > before;
     }
 
     private static void Kill(NPC npc)
