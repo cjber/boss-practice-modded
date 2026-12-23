@@ -1,13 +1,16 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.DataStructures;
+using Terraria.GameInput;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
+using Terraria.UI;
 
 namespace BossPracticeModded.Common;
 
@@ -440,6 +443,7 @@ public class BossPracticeTestSystem : ModSystem
         RunEncounterChecks(system, config, testPlayer, surface);
         RunRecordChecks(system, config, testPlayer, eye);
         RunArenaChecks();
+        RunMenuChecks(testPlayer);
 
         config.AutoRespawn = false;
         config.RespawnDelaySeconds = 2;
@@ -822,6 +826,35 @@ public class BossPracticeTestSystem : ModSystem
         {
             for (int y = bottom - 40; y <= bottom + 4; y++)
                 WorldGen.KillTile(x, y, noItem: true);
+        }
+    }
+
+    private void RunMenuChecks(Player player)
+    {
+        BossPracticeUiSystem uiSystem = BossPracticeUiSystem.Instance;
+        FieldInfo uiField = typeof(BossPracticeUiSystem).GetField("ui", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        UserInterface? previousUi = uiField.GetValue(uiSystem) as UserInterface;
+        UIState? previousState = previousUi?.CurrentState;
+        bool wasDedServ = Main.dedServ;
+        bool wasReleaseInventory = player.releaseInventory;
+        UserInterface ui = previousUi ?? new UserInterface();
+        uiField.SetValue(uiSystem, ui);
+        try
+        {
+            Main.dedServ = false;
+            ui.SetState(new UIState());
+            player.releaseInventory = true;
+            player.GetModPlayer<BossPracticePlayer>().ProcessTriggers(new TriggersSet { Inventory = true });
+            Check("the inventory trigger closes the practice menu and suppresses the vanilla inventory toggle",
+                !uiSystem.IsOpen && !player.releaseInventory);
+        }
+        finally
+        {
+            ui.SetState(previousState);
+            if (previousUi == null)
+                uiField.SetValue(uiSystem, null);
+            Main.dedServ = wasDedServ;
+            player.releaseInventory = wasReleaseInventory;
         }
     }
 

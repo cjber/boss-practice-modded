@@ -35,6 +35,11 @@ public class BossPracticePlayer : ModPlayer
         }
         if (BossPracticeModded.OpenMenuKeybind?.JustPressed == true)
             BossPracticeUiSystem.Instance.Toggle();
+        else if (BossPracticeUiSystem.Instance.IsOpen && triggersSet.Inventory)
+        {
+            BossPracticeUiSystem.Instance.Close();
+            Player.releaseInventory = false;
+        }
     }
 
     public void SetBeacon(int left, int bottom)
