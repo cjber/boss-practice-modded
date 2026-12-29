@@ -55,7 +55,6 @@ public class CaptureSystem : ModSystem
     private const int SkeletronType = NPCID.SkeletronHead;
     private const int PhaseTwoButton = 1;
     private const int CustomHealthPercent = 37;
-    private const string CustomHealthCommand = "/practice king slime 37%";
     private const int FirstClearTicks = 5004;
     private const int SecondAttemptTicks = 1850;
 
@@ -391,7 +390,7 @@ public class CaptureSystem : ModSystem
     {
         if (phase == 0 && timer >= 20)
         {
-            RunPracticeCommand(CustomHealthCommand);
+            RunPracticeCommand($"/practice {Lang.GetNPCNameValue(KingSlimeType)} {CustomHealthPercent}%");
             if (done)
                 return;
             if (!HasActiveBossAtPercent(KingSlimeType, CustomHealthPercent))

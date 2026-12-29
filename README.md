@@ -64,7 +64,7 @@ Searching for `skel` finds both bosses. Skeletron appears once, even though it h
 
 ![King Slime with 740 of 2,000 health and the spawn message in chat](docs/screenshots/custom-health.png)
 
-Type `/practice king slime 37%` to start at 37% health.
+Use the boss name shown by `/practice list`. In English, `/practice king slime 37%` starts King Slime at 37% health.
 
 ## Settings
 
