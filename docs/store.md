@@ -50,6 +50,10 @@ Turn on auto respawn to restart the same boss with the same starting health or p
 
 Settings for auto respawn, the respawn delay and clearing other enemies.
 
+## Languages
+
+The mod is available in English, French, German, Italian, Polish, Brazilian Portuguese, Russian, Simplified Chinese and Spanish. All languages except English are machine translated. Corrections are welcome.
+
 ## Compatibility
 
 tModLoader for Terraria 1.4.4. Modded bosses appear when their mod is enabled and their NPC counts as a boss. Modded bosses have no shared phase API, so phase presets set health thresholds and the boss controls its phase changes. For multiplayer, enable the mod on the server and on every client. Practice settings apply to everyone in the world, and the server builds a beacon's arena only when the player is within 12 tiles of it. Multiplayer is covered by headless server checks but was not tested with a second client.

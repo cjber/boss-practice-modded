@@ -1,0 +1,135 @@
+{
+	"Keybinds.OpenMenu.DisplayName": "打开Boss练习",
+	"UI": {
+		"Title": "Boss练习",
+		"Subtitle": "召唤原版或已加载模组中的任意Boss，并设定初始生命值。",
+		"SearchPlaceholder": "搜索Boss或模组",
+		"FilterAll": "全部Boss",
+		"FilterVanilla": "原版",
+		"FilterMod": "模组：{0}",
+		"Count": "Boss：{0}/{1}",
+		"Empty": "未找到匹配的Boss。",
+		"SelectHint": "选择要召唤的Boss及其初始生命值。",
+		"SelectHintDetail": "已启用模组中的Boss会自动列在这里。",
+		"SourceVanilla": "来源：泰拉瑞亚（原版）",
+		"SourceMod": "来源：{0}",
+		"StartPhase": "初始生命值",
+		"Phase1": "第一阶段",
+		"Phase2": "第二阶段",
+		"Phase3": "第三阶段",
+		"Final": "最终阶段",
+		"PercentFull": "{0}%",
+		"PercentBelow": "<{0}%",
+		"PhaseButton": "{0} {1}",
+		"PhaseFullInfo": "第一阶段将生命值设为100%。Boss自行决定何时转阶段。",
+		"PhaseBelowInfo": "{0}将生命值设为略低于{1}%。Boss自行决定何时转阶段。",
+		"Spawn": "召唤Boss",
+		"ActiveTitle": "当前练习Boss",
+		"NoActiveBoss": "当前没有练习Boss。",
+		"Respawning": "正在重新召唤{0}……",
+		"RespawningAt": "下次挑战从{0}%生命值开始。",
+		"RespawningBelow": "下次挑战从略低于{0}%的生命值开始。",
+		"ActiveHealth": "生命值：{0} / {1}（{2}%）",
+		"JumpLabel": "设置当前Boss生命值",
+		"Despawn": "移除",
+		"SpawnRequested": "已请求服务器召唤{0}。",
+		"JumpRequested": "已请求服务器设置当前Boss生命值。",
+		"ClearRequested": "已请求服务器移除练习Boss。",
+		"NoActiveStatus": "当前没有练习Boss。",
+		"NoPhasesInfo": "{0}没有阶段，始终以满生命值开始战斗。",
+		"NoPhasesJump": "此Boss不允许调整生命值。",
+		"ActiveTimer": "第{0}次：{1}（最佳：{2}）",
+		"ActiveTimerOver": "上次：{0}（最佳：{1}）",
+		"NoBest": "暂无",
+		"RecordsTitle": "你的纪录",
+		"ResetRecord": "重置纪录",
+		"RecordsNone": "尚未尝试。",
+		"RecordsSummary": "尝试{0}次   胜利{1}次   死亡{2}次",
+		"RecordsBestEntry": "{0} {1}",
+		"RecordsBest": "最佳：{0}",
+		"RecordsNoBest": "尚未获胜。"
+	},
+	"Bosses": {
+		"TheTwins": "双子魔眼",
+		"MoonLord": "月亮领主"
+	},
+	"Attempts": {
+		"StartCustom": "自定义开局",
+		"Died": "被{0}击杀，用时{1}，起始状态：{2}。",
+		"Cleared": "击败了{0}，起始状态：{1}，用时{2}。最佳：{3}。",
+		"ClearedNewBest": "击败了{0}，起始状态：{1}，用时{2}。新纪录！原纪录：{3}。",
+		"ClearedFirst": "击败了{0}，起始状态：{1}，用时{2}。首次创下纪录！",
+		"ClearedCustom": "击败了{0}，起始状态：{1}，用时{2}。"
+	},
+	"Messages": {
+		"NoPlayer": "请先进入世界再练习。",
+		"UnknownBoss": "已加载的Boss列表中没有该Boss。",
+		"PlayerDead": "死亡时无法召唤练习Boss。",
+		"SpawnFailed": "无法召唤{0}，没有空余NPC栏位。",
+		"Spawned": "已召唤{0}，生命值为{1}%。",
+		"Jumped": "已将{0}的生命值设为{1}%。",
+		"Cleared": "已移除练习Boss。",
+		"NeedsUnderworld": "{0}只会在地狱生成，请先前往地狱。",
+		"NoPhases": "{0}始终以满生命值开始战斗，战斗中无法调整。",
+		"ArenaBuilt": "已设置重生点并在信标周围建好竞技场。",
+		"ArenaPartial": "已设置重生点。竞技场已放置{0}/{1}块，其余位置被占用。",
+		"ArenaRefused": "站在练习信标旁即可建造竞技场。",
+		"BeaconSetRequested": "已设置重生点并请求服务器建造竞技场。"
+	},
+	"Items": {
+		"PracticeBeacon": {
+			"DisplayName": "练习信标",
+			"Tooltip": "放置后右键点击即可在此重生并在周围建造Boss竞技场。\n挖掉信标即可拆除竞技场。"
+		}
+	},
+	"Tiles.PracticeBeaconTile.MapEntry": "练习信标",
+	"Command": {
+		"Usage": "/practice list [mod] | /practice <boss> [health%] [phase <1-4>] | /practice phase <1-4> | /practice clear | /practice records [boss] | /practice resetrecords [boss]",
+		"Description": "以指定生命值召唤Boss，按阶段预设调整当前Boss的生命值，或将其移除。Boss自行决定何时转阶段。",
+		"AllSources": "所有已加载的Boss",
+		"ListHeader": "匹配“{0}”的Boss（{1}）：",
+		"ListNone": "没有匹配“{0}”的Boss。",
+		"ListEntryMod": "{0} ({1})",
+		"ListMore": "……另有{0}个。",
+		"LookupNotFound": "没有匹配“{0}”的Boss。试试 /practice list。",
+		"RecordLine": "{0}: 尝试{1}次   胜利{2}次   死亡{3}次",
+		"RecordBest": "{0}：{1}",
+		"RecordsNone": "暂无纪录。击败练习Boss即可创下纪录。",
+		"RecordNone": "暂无{0}的纪录。",
+		"RecordsReset": "已重置Boss纪录：{0}",
+		"RecordReset": "已重置{0}的纪录。",
+		"LookupAmbiguous": "“{0}”匹配多个Boss：{1}。",
+		"Errors": {
+			"ClearArgs": "clear 不接受参数。",
+			"PhaseUsage": "使用 /practice phase <1-4> 设置当前Boss生命值。",
+			"PhaseRange": "阶段预设须为1到4。",
+			"BothPercentAndPhase": "生命值百分比和阶段预设只能选一项。",
+			"PercentRange": "生命值百分比须为1到100。",
+			"BossMissing": "请输入Boss名称。参见 /practice help。"
+		}
+	},
+	"Configs": {
+		"BossPracticeConfig": {
+			"DisplayName": "练习设置",
+			"AutoRespawn": {
+				"Label": "每次挑战结束后重新召唤Boss",
+				"Tooltip": "你或Boss死亡后，以相同初始生命值重新召唤同一Boss。关闭后每次只召唤一次。"
+			},
+			"RespawnDelaySeconds": {
+				"Label": "重生延迟（秒）",
+				"Tooltip": "开始下次挑战前等待的秒数。"
+			},
+			"ClearOtherEnemies": {
+				"Label": "清除其他敌怪",
+				"Tooltip": "召唤或移除练习Boss时清除敌怪，保留城镇NPC、小动物和训练假人。"
+			}
+		},
+		"BossPracticeClientConfig": {
+			"DisplayName": "个人练习设置",
+			"ChatLines": {
+				"Label": "每次挑战后发送聊天消息",
+				"Tooltip": "在聊天中显示每次挑战的结果、用时和最佳纪录。"
+			}
+		}
+	}
+}

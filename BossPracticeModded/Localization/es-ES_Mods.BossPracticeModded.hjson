@@ -1,0 +1,135 @@
+{
+	"Keybinds.OpenMenu.DisplayName": "Abrir práctica de jefes",
+	"UI": {
+		"Title": "Práctica de jefes",
+		"Subtitle": "Invoca a cualquier jefe del juego base o de los mods cargados con la vida que elijas.",
+		"SearchPlaceholder": "Buscar jefes o mods",
+		"FilterAll": "Todos los jefes",
+		"FilterVanilla": "Juego base",
+		"FilterMod": "Mod: {0}",
+		"Count": "{0} de {1} jefes",
+		"Empty": "No se encontraron jefes.",
+		"SelectHint": "Elige un jefe y su vida inicial.",
+		"SelectHintDetail": "Aquí aparecen automáticamente los jefes de los mods activos.",
+		"SourceVanilla": "Origen: Terraria (juego base)",
+		"SourceMod": "Origen: {0}",
+		"StartPhase": "Vida inicial",
+		"Phase1": "Fase 1",
+		"Phase2": "Fase 2",
+		"Phase3": "Fase 3",
+		"Final": "Final",
+		"PercentFull": "{0}%",
+		"PercentBelow": "<{0}%",
+		"PhaseButton": "{0} {1}",
+		"PhaseFullInfo": "La fase 1 fija la vida al 100%. El jefe controla los cambios de fase.",
+		"PhaseBelowInfo": "{0}: vida justo por debajo del {1}%. El jefe controla los cambios de fase.",
+		"Spawn": "Invocar jefe",
+		"ActiveTitle": "Jefe de práctica activo",
+		"NoActiveBoss": "No hay ningún jefe de práctica activo.",
+		"Respawning": "Volviendo a invocar a {0}...",
+		"RespawningAt": "Próximo intento con un {0}% de vida.",
+		"RespawningBelow": "Próximo intento con algo menos del {0}% de vida.",
+		"ActiveHealth": "Vida: {0} / {1} ({2}%)",
+		"JumpLabel": "Ajustar vida del jefe activo",
+		"Despawn": "Retirar",
+		"SpawnRequested": "Se ha pedido al servidor que invoque a {0}.",
+		"JumpRequested": "Se ha pedido al servidor que ajuste la vida del jefe activo.",
+		"ClearRequested": "Se ha pedido al servidor que retire al jefe de práctica.",
+		"NoActiveStatus": "No hay ningún jefe de práctica activo.",
+		"NoPhasesInfo": "{0} no tiene fases y siempre empieza con toda la vida.",
+		"NoPhasesJump": "No puedes modificar la vida de este jefe.",
+		"ActiveTimer": "Intento {0}: {1} (récord: {2})",
+		"ActiveTimerOver": "Último intento: {0} (récord: {1})",
+		"NoBest": "sin récord",
+		"RecordsTitle": "Tus récords",
+		"ResetRecord": "Reiniciar récords",
+		"RecordsNone": "Aún no hay intentos.",
+		"RecordsSummary": "Intentos {0}   Victorias {1}   Muertes {2}",
+		"RecordsBestEntry": "{0} {1}",
+		"RecordsBest": "Récord: {0}",
+		"RecordsNoBest": "Aún no hay victorias."
+	},
+	"Bosses": {
+		"TheTwins": "Los Gemelos",
+		"MoonLord": "Señor de la Luna"
+	},
+	"Attempts": {
+		"StartCustom": "inicio personalizado",
+		"Died": "Has muerto ante {0} tras {1}. Inicio: {2}.",
+		"Cleared": "Victoria contra {0}. Inicio: {1}, tiempo: {2}. Récord: {3}.",
+		"ClearedNewBest": "Victoria contra {0}. Inicio: {1}, tiempo: {2}. ¡Nuevo récord! Anterior: {3}.",
+		"ClearedFirst": "Victoria contra {0}. Inicio: {1}, tiempo: {2}. ¡Tu primer récord!",
+		"ClearedCustom": "Victoria contra {0}. Inicio: {1}, tiempo: {2}."
+	},
+	"Messages": {
+		"NoPlayer": "Entra en un mundo antes de practicar.",
+		"UnknownBoss": "Ese jefe no figura en la lista de jefes cargados.",
+		"PlayerDead": "No puedes invocar a un jefe de práctica si has muerto.",
+		"SpawnFailed": "No se pudo invocar a {0}. No queda espacio para PNJ.",
+		"Spawned": "Se ha invocado a {0} con un {1}% de vida.",
+		"Jumped": "Vida de {0} ajustada al {1}%.",
+		"Cleared": "Jefe de práctica retirado.",
+		"NeedsUnderworld": "{0} solo aparece en el Inframundo. Ve allí primero.",
+		"NoPhases": "{0} siempre empieza con toda la vida. No puedes cambiarla en combate.",
+		"ArenaBuilt": "Punto de reaparición fijado. La arena rodea la baliza.",
+		"ArenaPartial": "Punto de reaparición fijado. {0} de {1} piezas colocadas. Hay bloques que impiden colocar el resto.",
+		"ArenaRefused": "Ponte junto a una baliza de práctica para construir la arena.",
+		"BeaconSetRequested": "Punto de reaparición fijado. Se ha pedido al servidor que construya la arena."
+	},
+	"Items": {
+		"PracticeBeacon": {
+			"DisplayName": "Baliza de práctica",
+			"Tooltip": "Tras colocarla, haz clic derecho para reaparecer aquí y construir una arena.\nPícala para desmontar la arena."
+		}
+	},
+	"Tiles.PracticeBeaconTile.MapEntry": "Baliza de práctica",
+	"Command": {
+		"Usage": "/practice list [mod] | /practice <boss> [health%] [phase <1-4>] | /practice phase <1-4> | /practice clear | /practice records [boss] | /practice resetrecords [boss]",
+		"Description": "Invoca a un jefe con la vida que elijas, ajústala según una fase o retíralo. El jefe controla los cambios de fase.",
+		"AllSources": "todos los jefes cargados",
+		"ListHeader": "Jefes que coinciden con «{0}» ({1}):",
+		"ListNone": "Ningún jefe coincide con «{0}».",
+		"ListEntryMod": "{0} ({1})",
+		"ListMore": "... y {0} más.",
+		"LookupNotFound": "Ningún jefe coincide con «{0}». Prueba /practice list.",
+		"RecordLine": "{0}: Intentos {1}   Victorias {2}   Muertes {3}",
+		"RecordBest": "{0}: {1}",
+		"RecordsNone": "Aún no hay récords. Derrota a un jefe de práctica.",
+		"RecordNone": "Aún no hay récords para {0}.",
+		"RecordsReset": "Récords de jefes reiniciados: {0}",
+		"RecordReset": "Récords de {0} reiniciados.",
+		"LookupAmbiguous": "«{0}» coincide con varios jefes: {1}.",
+		"Errors": {
+			"ClearArgs": "clear no acepta argumentos.",
+			"PhaseUsage": "Usa /practice phase <1-4> para ajustar la vida del jefe activo.",
+			"PhaseRange": "Elige una fase del 1 al 4.",
+			"BothPercentAndPhase": "Indica el porcentaje de vida o la fase, no ambos.",
+			"PercentRange": "La vida debe estar entre el 1 y el 100 por ciento.",
+			"BossMissing": "Introduce el nombre de un jefe. Consulta /practice help."
+		}
+	},
+	"Configs": {
+		"BossPracticeConfig": {
+			"DisplayName": "Ajustes de práctica",
+			"AutoRespawn": {
+				"Label": "Volver a invocar al jefe tras cada intento",
+				"Tooltip": "Si mueres o vences, reaparece el mismo jefe con la misma vida inicial. Desactívalo para practicar de uno en uno."
+			},
+			"RespawnDelaySeconds": {
+				"Label": "Espera para reaparecer (segundos)",
+				"Tooltip": "Segundos hasta el siguiente intento."
+			},
+			"ClearOtherEnemies": {
+				"Label": "Eliminar a los demás enemigos",
+				"Tooltip": "Al invocar o retirar al jefe se eliminan los enemigos. Se conservan los PNJ de la ciudad, los animalitos y los maniquíes de entrenamiento."
+			}
+		},
+		"BossPracticeClientConfig": {
+			"DisplayName": "Tus ajustes de práctica",
+			"ChatLines": {
+				"Label": "Mensaje de chat tras cada intento",
+				"Tooltip": "Muestra en el chat el resultado, el tiempo y tu récord tras cada intento."
+			}
+		}
+	}
+}

@@ -1,0 +1,135 @@
+{
+	"Keybinds.OpenMenu.DisplayName": "Boss-Training öffnen",
+	"UI": {
+		"Title": "Boss-Training",
+		"Subtitle": "Beschwöre einen beliebigen Boss aus dem Grundspiel oder geladenen Mods mit frei wählbaren Lebenspunkten.",
+		"SearchPlaceholder": "Bosse oder Mods suchen",
+		"FilterAll": "Alle Bosse",
+		"FilterVanilla": "Grundspiel",
+		"FilterMod": "Mod: {0}",
+		"Count": "{0} von {1} Bossen",
+		"Empty": "Keine passenden Bosse gefunden.",
+		"SelectHint": "Wähle einen Boss und seine Start-LP.",
+		"SelectHintDetail": "Bosse aus aktiven Mods erscheinen hier automatisch.",
+		"SourceVanilla": "Quelle: Terraria (Grundspiel)",
+		"SourceMod": "Quelle: {0}",
+		"StartPhase": "Startleben",
+		"Phase1": "Phase 1",
+		"Phase2": "Phase 2",
+		"Phase3": "Phase 3",
+		"Final": "Endphase",
+		"PercentFull": "{0}%",
+		"PercentBelow": "<{0}%",
+		"PhaseButton": "{0} {1}",
+		"PhaseFullInfo": "Phase 1 setzt das Leben auf 100%. Der Boss bestimmt den Phasenwechsel.",
+		"PhaseBelowInfo": "{0} setzt das Leben knapp unter {1}%. Der Boss bestimmt den Phasenwechsel.",
+		"Spawn": "Boss beschwören",
+		"ActiveTitle": "Aktiver Trainingsboss",
+		"NoActiveBoss": "Kein Trainingsboss aktiv.",
+		"Respawning": "Erneute Beschwörung: {0}...",
+		"RespawningAt": "Nächster Versuch mit {0}% Leben.",
+		"RespawningBelow": "Nächster Versuch mit knapp unter {0}% Leben.",
+		"ActiveHealth": "Leben: {0} / {1} ({2}%)",
+		"JumpLabel": "Leben des aktiven Bosses ändern",
+		"Despawn": "Entfernen",
+		"SpawnRequested": "Server um Beschwörung gebeten: {0}.",
+		"JumpRequested": "Änderung der Boss-LP beim Server angefordert.",
+		"ClearRequested": "Entfernung des Trainingsbosses beim Server angefordert.",
+		"NoActiveStatus": "Kein Trainingsboss aktiv.",
+		"NoPhasesInfo": "{0} hat keine Phasen und beginnt immer mit vollem Leben.",
+		"NoPhasesJump": "Das Leben dieses Bosses lässt sich nicht ändern.",
+		"ActiveTimer": "Versuch {0}: {1} (Rekord: {2})",
+		"ActiveTimerOver": "Letzter Versuch: {0} (Rekord: {1})",
+		"NoBest": "noch keiner",
+		"RecordsTitle": "Deine Rekorde",
+		"ResetRecord": "Rekorde zurücksetzen",
+		"RecordsNone": "Noch keine Versuche.",
+		"RecordsSummary": "Versuche {0}   Siege {1}   Tode {2}",
+		"RecordsBestEntry": "{0} {1}",
+		"RecordsBest": "Rekord: {0}",
+		"RecordsNoBest": "Noch keine Siege."
+	},
+	"Bosses": {
+		"TheTwins": "Die Zwillinge",
+		"MoonLord": "Mondherr"
+	},
+	"Attempts": {
+		"StartCustom": "eigener Startwert",
+		"Died": "Niederlage gegen {0} nach {1}, Start: {2}.",
+		"Cleared": "Sieg über {0}, Start: {1}, Zeit: {2}. Rekord: {3}.",
+		"ClearedNewBest": "Sieg über {0}, Start: {1}, Zeit: {2}. Neuer Rekord! Bisher: {3}.",
+		"ClearedFirst": "Sieg über {0}, Start: {1}, Zeit: {2}. Dein erster Rekord!",
+		"ClearedCustom": "Sieg über {0}, Start: {1}, Zeit: {2}."
+	},
+	"Messages": {
+		"NoPlayer": "Betritt zuerst eine Welt.",
+		"UnknownBoss": "Dieser Boss ist nicht in der Liste der geladenen Bosse.",
+		"PlayerDead": "Im Tod kannst du keinen Trainingsboss beschwören.",
+		"SpawnFailed": "Beschwörung von {0} fehlgeschlagen. Kein freier NPC-Platz.",
+		"Spawned": "{0} mit {1}% Leben beschworen.",
+		"Jumped": "Leben von {0} auf {1}% gesetzt.",
+		"Cleared": "Trainingsboss entfernt.",
+		"NeedsUnderworld": "{0} erscheint nur in der Unterwelt. Reise zuerst dorthin.",
+		"NoPhases": "{0} beginnt immer mit vollem Leben. Im Kampf lässt es sich nicht ändern.",
+		"ArenaBuilt": "Startpunkt gesetzt. Die Arena steht um das Leuchtfeuer.",
+		"ArenaPartial": "Startpunkt gesetzt. {0} von {1} Arenateilen gebaut. Blöcke versperren den Rest.",
+		"ArenaRefused": "Stell dich zum Bau der Arena neben ein Trainingsleuchtfeuer.",
+		"BeaconSetRequested": "Startpunkt gesetzt. Arenabau beim Server angefordert."
+	},
+	"Items": {
+		"PracticeBeacon": {
+			"DisplayName": "Trainingsleuchtfeuer",
+			"Tooltip": "Rechtsklick nach dem Platzieren setzt hier deinen Startpunkt und baut eine Bossarena.\nBaue das Leuchtfeuer ab, um die Arena zu entfernen."
+		}
+	},
+	"Tiles.PracticeBeaconTile.MapEntry": "Trainingsleuchtfeuer",
+	"Command": {
+		"Usage": "/practice list [mod] | /practice <boss> [health%] [phase <1-4>] | /practice phase <1-4> | /practice clear | /practice records [boss] | /practice resetrecords [boss]",
+		"Description": "Beschwöre einen Boss mit gewähltem Leben, ändere es per Phasenvorgabe oder entferne ihn. Der Boss bestimmt den Phasenwechsel.",
+		"AllSources": "alle geladenen Bosse",
+		"ListHeader": "Bosse zu „{0}“ ({1}):",
+		"ListNone": "Keine Bosse zu „{0}“.",
+		"ListEntryMod": "{0} ({1})",
+		"ListMore": "... und {0} weitere.",
+		"LookupNotFound": "Keine Bosse zu „{0}“. Versuche /practice list.",
+		"RecordLine": "{0}: Versuche {1}   Siege {2}   Tode {3}",
+		"RecordBest": "{0}: {1}",
+		"RecordsNone": "Noch keine Rekorde. Besiege einen Trainingsboss.",
+		"RecordNone": "Noch keine Rekorde für {0}.",
+		"RecordsReset": "Bossrekorde zurückgesetzt: {0}",
+		"RecordReset": "Rekorde für {0} zurückgesetzt.",
+		"LookupAmbiguous": "Mehrere Bosse passen zu „{0}“: {1}.",
+		"Errors": {
+			"ClearArgs": "clear akzeptiert keine Argumente.",
+			"PhaseUsage": "Ändere die Boss-LP mit /practice phase <1-4>.",
+			"PhaseRange": "Wähle eine Phase von 1 bis 4.",
+			"BothPercentAndPhase": "Gib entweder das Leben in Prozent oder eine Phase an.",
+			"PercentRange": "Das Leben muss zwischen 1 und 100 Prozent liegen.",
+			"BossMissing": "Gib einen Bossnamen ein. Siehe /practice help."
+		}
+	},
+	"Configs": {
+		"BossPracticeConfig": {
+			"DisplayName": "Trainingseinstellungen",
+			"AutoRespawn": {
+				"Label": "Boss nach jedem Versuch erneut beschwören",
+				"Tooltip": "Nach deinem Tod oder Sieg erscheint derselbe Boss mit den gleichen Start-LP. Schalte dies für einzelne Kämpfe aus."
+			},
+			"RespawnDelaySeconds": {
+				"Label": "Wartezeit bis zur Rückkehr (Sekunden)",
+				"Tooltip": "Sekunden bis zum nächsten Versuch."
+			},
+			"ClearOtherEnemies": {
+				"Label": "Andere Gegner entfernen",
+				"Tooltip": "Entfernt beim Beschwören oder Entfernen des Trainingsbosses feindliche Gegner. Stadt-NPCs, Kleintiere und Zielpuppen bleiben."
+			}
+		},
+		"BossPracticeClientConfig": {
+			"DisplayName": "Deine Trainingseinstellungen",
+			"ChatLines": {
+				"Label": "Chatnachricht nach jedem Versuch",
+				"Tooltip": "Zeigt nach jedem Versuch Ergebnis, Zeit und Rekord im Chat."
+			}
+		}
+	}
+}

@@ -1,1 +1,3 @@
 Practise any boss at a health preset you choose. Press P, pick a vanilla or modded boss, start it, and keep your attempts and best times. Phase presets set starting health. The boss controls its phase changes. Multi-part bosses are one fight, and practice drops no loot and sets no world flags.
+
+The mod is available in English, French, German, Italian, Polish, Brazilian Portuguese, Russian, Simplified Chinese and Spanish. All languages except English are machine translated. Corrections are welcome.

@@ -1,0 +1,135 @@
+{
+	"Keybinds.OpenMenu.DisplayName": "Otwórz trening z bossami",
+	"UI": {
+		"Title": "Trening z bossami",
+		"Subtitle": "Przywołaj dowolnego bossa z gry podstawowej lub wczytanych modów i wybierz jego początkowe zdrowie.",
+		"SearchPlaceholder": "Szukaj bossów lub modów",
+		"FilterAll": "Wszyscy bossowie",
+		"FilterVanilla": "Gra podstawowa",
+		"FilterMod": "Mod: {0}",
+		"Count": "Bossowie: {0} z {1}",
+		"Empty": "Nie znaleziono pasujących bossów.",
+		"SelectHint": "Wybierz bossa i ustal jego początkowe zdrowie.",
+		"SelectHintDetail": "Bossowie ze wszystkich włączonych modów pojawią się tu automatycznie.",
+		"SourceVanilla": "Źródło: Terraria (gra podstawowa)",
+		"SourceMod": "Źródło: {0}",
+		"StartPhase": "Początkowe zdrowie",
+		"Phase1": "Faza 1",
+		"Phase2": "Faza 2",
+		"Phase3": "Faza 3",
+		"Final": "Finał",
+		"PercentFull": "{0}%",
+		"PercentBelow": "<{0}%",
+		"PhaseButton": "{0} {1}",
+		"PhaseFullInfo": "Faza 1 ustawia zdrowie na 100%. O zmianie faz decyduje sam boss.",
+		"PhaseBelowInfo": "{0} ustawia zdrowie nieco poniżej {1}%. O zmianie faz decyduje sam boss.",
+		"Spawn": "Przywołaj bossa",
+		"ActiveTitle": "Aktywny boss treningowy",
+		"NoActiveBoss": "Brak aktywnego bossa treningowego.",
+		"Respawning": "Ponowne przywoływanie: {0}...",
+		"RespawningAt": "Następna próba rozpocznie się z {0}% zdrowia.",
+		"RespawningBelow": "Następna próba rozpocznie się z nieco mniej niż {0}% zdrowia.",
+		"ActiveHealth": "Zdrowie: {0} / {1} ({2}%)",
+		"JumpLabel": "Ustaw zdrowie aktywnego bossa",
+		"Despawn": "Odeślij",
+		"SpawnRequested": "Wysłano do serwera prośbę o przywołanie: {0}.",
+		"JumpRequested": "Wysłano do serwera prośbę o zmianę zdrowia aktywnego bossa.",
+		"ClearRequested": "Wysłano do serwera prośbę o odesłanie bossa treningowego.",
+		"NoActiveStatus": "Nie ma aktywnego bossa treningowego.",
+		"NoPhasesInfo": "{0} nie ma faz i zawsze zaczyna z pełnym zdrowiem.",
+		"NoPhasesJump": "Zmiana zdrowia tego bossa jest wyłączona.",
+		"ActiveTimer": "Próba {0}: {1} (rekord: {2})",
+		"ActiveTimerOver": "Ostatnia próba: {0} (rekord: {1})",
+		"NoBest": "brak",
+		"RecordsTitle": "Twoje rekordy",
+		"ResetRecord": "Wyzeruj rekordy",
+		"RecordsNone": "Nie podjęto jeszcze żadnej próby.",
+		"RecordsSummary": "Próby: {0}   Zwycięstwa: {1}   Zgony: {2}",
+		"RecordsBestEntry": "{0} {1}",
+		"RecordsBest": "Rekord: {0}",
+		"RecordsNoBest": "Brak zwycięstw."
+	},
+	"Bosses": {
+		"TheTwins": "Bliźnięta",
+		"MoonLord": "Księżycowy Władca"
+	},
+	"Attempts": {
+		"StartCustom": "własne ustawienia",
+		"Died": "Śmierć w walce z bossem {0} po {1}. Stan początkowy: {2}.",
+		"Cleared": "Pokonano bossa {0}. Start: {1}, czas: {2}, rekord: {3}.",
+		"ClearedNewBest": "Pokonano bossa {0}. Start: {1}, czas: {2}. Nowy rekord! Poprzedni: {3}.",
+		"ClearedFirst": "Pokonano bossa {0}. Start: {1}, czas: {2}. Twój pierwszy rekord!",
+		"ClearedCustom": "Pokonano bossa {0}. Start: {1}, czas: {2}."
+	},
+	"Messages": {
+		"NoPlayer": "Najpierw wejdź do świata, aby rozpocząć trening.",
+		"UnknownBoss": "Tego bossa nie ma na liście wczytanych bossów.",
+		"PlayerDead": "Po śmierci nie możesz przywołać bossa treningowego.",
+		"SpawnFailed": "Nie udało się przywołać bossa {0}. Brak wolnego miejsca na NPC.",
+		"Spawned": "Przywołano bossa {0} z {1}% zdrowia.",
+		"Jumped": "Ustawiono zdrowie bossa {0} na {1}%.",
+		"Cleared": "Odesłano bossa treningowego.",
+		"NeedsUnderworld": "{0} pojawia się tylko w Piekle. Najpierw się tam udaj.",
+		"NoPhases": "{0} zawsze zaczyna z pełnym zdrowiem. Nie możesz go zmienić w trakcie walki.",
+		"ArenaBuilt": "Ustawiono punkt odrodzenia. Arena treningowa otacza latarnię.",
+		"ArenaPartial": "Ustawiono punkt odrodzenia. Zbudowano {0} z {1} części areny. Resztę blokują istniejące bloki.",
+		"ArenaRefused": "Stań obok latarni treningowej, aby zbudować arenę.",
+		"BeaconSetRequested": "Ustawiono punkt odrodzenia. Wysłano do serwera prośbę o budowę areny."
+	},
+	"Items": {
+		"PracticeBeacon": {
+			"DisplayName": "Latarnia treningowa",
+			"Tooltip": "Po ustawieniu kliknij prawym przyciskiem myszy, aby odradzać się tutaj i zbudować wokół arenę do walki z bossem.\nWykop latarnię, aby rozebrać arenę."
+		}
+	},
+	"Tiles.PracticeBeaconTile.MapEntry": "Latarnia treningowa",
+	"Command": {
+		"Usage": "/practice list [mod] | /practice <boss> [health%] [phase <1-4>] | /practice phase <1-4> | /practice clear | /practice records [boss] | /practice resetrecords [boss]",
+		"Description": "Przywołaj bossa z wybranym poziomem zdrowia, ustaw zdrowie aktywnego bossa według fazy lub go odeślij. O zmianie faz decyduje sam boss.",
+		"AllSources": "wszyscy wczytani bossowie",
+		"ListHeader": "Bossowie pasujący do „{0}” ({1}):",
+		"ListNone": "Brak bossów pasujących do „{0}”.",
+		"ListEntryMod": "{0} ({1})",
+		"ListMore": "... i jeszcze {0}.",
+		"LookupNotFound": "Nie znaleziono bossa pasującego do „{0}”. Spróbuj /practice list.",
+		"RecordLine": "{0}: Próby: {1}   Zwycięstwa: {2}   Zgony: {3}",
+		"RecordBest": "{0}: {1}",
+		"RecordsNone": "Brak rekordów. Pokonaj bossa treningowego, aby ustanowić rekord.",
+		"RecordNone": "Brak rekordów dla bossa {0}.",
+		"RecordsReset": "Wyzerowano rekordy bossów: {0}",
+		"RecordReset": "Wyzerowano rekordy dla bossa {0}.",
+		"LookupAmbiguous": "Do „{0}” pasuje kilku bossów: {1}.",
+		"Errors": {
+			"ClearArgs": "Polecenie clear nie przyjmuje argumentów.",
+			"PhaseUsage": "Użyj /practice phase <1-4>, aby ustawić zdrowie aktywnego bossa.",
+			"PhaseRange": "Wybierz fazę od 1 do 4.",
+			"BothPercentAndPhase": "Podaj procent zdrowia albo fazę. Wybierz tylko jedną opcję.",
+			"PercentRange": "Procent zdrowia musi wynosić od 1 do 100.",
+			"BossMissing": "Podaj nazwę bossa. Zobacz /practice help."
+		}
+	},
+	"Configs": {
+		"BossPracticeConfig": {
+			"DisplayName": "Ustawienia treningu",
+			"AutoRespawn": {
+				"Label": "Ponownie przywołuj bossa po każdej próbie",
+				"Tooltip": "Po twojej śmierci lub pokonaniu bossa przywołuje go ponownie z takim samym zdrowiem początkowym. Wyłącz, aby przywoływać bossów pojedynczo."
+			},
+			"RespawnDelaySeconds": {
+				"Label": "Opóźnienie odrodzenia w sekundach",
+				"Tooltip": "Czas oczekiwania na kolejną próbę w sekundach."
+			},
+			"ClearOtherEnemies": {
+				"Label": "Usuń pozostałych wrogów",
+				"Tooltip": "Usuwa wrogów przy przywołaniu lub odesłaniu bossa treningowego. Mieszkańcy, zwierzątka i manekiny treningowe pozostają."
+			}
+		},
+		"BossPracticeClientConfig": {
+			"DisplayName": "Twoje ustawienia treningu",
+			"ChatLines": {
+				"Label": "Wiadomość na czacie po każdej próbie",
+				"Tooltip": "Pokazuje na czacie wynik każdej próby, czas i twój rekord."
+			}
+		}
+	}
+}
