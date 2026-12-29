@@ -41,7 +41,7 @@
 		"ActiveTimer": "Essai {0} : {1} (record : {2})",
 		"ActiveTimerOver": "Dernier essai : {0} (record : {1})",
 		"NoBest": "aucun",
-		"RecordsTitle": "Tes records",
+		"RecordsTitle": "Vos records",
 		"ResetRecord": "Réinitialiser les records",
 		"RecordsNone": "Aucun essai.",
 		"RecordsSummary": "Essais {0}   Victoires {1}   Morts {2}",
