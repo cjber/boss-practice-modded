@@ -112,7 +112,7 @@ wait_for_other_captures() {
 
 wait_for_other_captures
 
-shots=(arena-fight beacon menu active-boss search config)
+shots=(arena-fight beacon menu active-boss search custom-health config client-config)
 save=$PWD/.cache/capture
 out=$save/out
 build_dir=$PWD/.build/BossPracticeModdedCapture

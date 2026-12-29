@@ -36,9 +36,19 @@
       "description": "Searching for skel finds Skeletron."
     },
     {
+      "file": "custom-health.png",
+      "title": "Start at any health",
+      "description": "King Slime spawned at 37% health through the /practice command, with the spawn message in chat."
+    },
+    {
       "file": "config.png",
       "title": "Settings",
       "description": "Settings for auto respawn, the respawn delay and clearing other enemies."
+    },
+    {
+      "file": "client-config.png",
+      "title": "Record messages",
+      "description": "Client setting to turn the chat line after each attempt on or off."
     }
   ]
 }

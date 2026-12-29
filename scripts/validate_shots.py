@@ -5,7 +5,7 @@ from pathlib import Path
 
 from PIL import Image, ImageStat
 
-NAMES = ["arena-fight", "beacon", "menu", "active-boss", "search", "config"]
+NAMES = ["arena-fight", "beacon", "menu", "active-boss", "search", "custom-health", "config", "client-config"]
 MEAN_MIN = 45.0
 MIN_BAND = 3.0
 
