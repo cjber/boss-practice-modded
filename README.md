@@ -60,6 +60,12 @@ Type in the search box or use the mod filter to narrow the list as you go. Skele
 
 Searching for `skel` finds both bosses. Skeletron appears once, even though it has several parts.
 
+## Start at any health
+
+![King Slime with 740 of 2,000 health and the spawn message in chat](docs/screenshots/custom-health.png)
+
+Type `/practice king slime 37%` to start at 37% health.
+
 ## Settings
 
 Turn on auto respawn to restart the same boss with the same starting health or preset after you die, with a delay you choose. Arena cleanup removes other hostile enemies when a practice fight starts or ends. Town NPCs, critters and target dummies stay.
@@ -67,6 +73,10 @@ Turn on auto respawn to restart the same boss with the same starting health or p
 ![Server settings for boss respawns, delay and arena cleanup](docs/screenshots/config.png)
 
 Set the delay in seconds or turn automatic respawns off.
+
+![Chat line after each attempt enabled in Your Practice Settings](docs/screenshots/client-config.png)
+
+Turn off the chat line in Your Practice Settings to keep recording attempts quietly.
 
 ## Records
 
