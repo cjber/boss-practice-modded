@@ -1,16 +1,16 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "595fae79ea4abeff7f175ec572d568cf7ee7b41691712cae0a828d0811683dd7",
-  "source_commit": "40094f726d808105f5d4f0cbbabb6fc79e21e2e7",
+  "input_digest": "2922c5011c4706922445cbd2bbd5a154a38dd5ac16ea022cf59a4f5a2d140f7f",
+  "source_commit": "a015d2a41254d15f8a9edd06daf45cce2c7c013a",
   "capture": {
     "script": "scripts/capture.sh",
     "where": "local",
-    "finished_at": "2026-12-29T22:11:20Z"
+    "finished_at": "2026-12-29T22:17:56Z"
   },
   "review": {
     "reviewer": "model:gpt-6",
-    "reviewed_at": "2026-12-29T22:12:36Z",
+    "reviewed_at": "2026-12-29T22:18:55Z",
     "coverage": {
       "verdict": "pass",
       "note": "The arena, beacon, boss picker, presets, search, records, timer, custom health and both settings screens each have a visible example."
@@ -20,7 +20,7 @@
     {
       "path": "docs/screenshots/active-boss.png",
       "kind": "capture",
-      "sha256": "204e3cdc48a2bca2a3e0799e4f70ae7912d0affbded18c45752ef9febaf8f129",
+      "sha256": "cf3c4ddfbd2ee2d23af38309b04c7bc2be9066dce5a599445e9508a85cf8fe95",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -36,7 +36,7 @@
     {
       "path": "docs/screenshots/arena-fight.png",
       "kind": "capture",
-      "sha256": "a4feb435e999bb156e36669208b682af866d011ab83f55fb60bc5d3f7b5d94c9",
+      "sha256": "cc35f6688936e038987e6fd3244609e6a07c7848f10abe34e09d53274fdfc558",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -52,7 +52,7 @@
     {
       "path": "docs/screenshots/beacon.png",
       "kind": "capture",
-      "sha256": "abdfe974e263d06040e9c7a76b09d6544169ea7626193b5a0c94b6f2c9b1288b",
+      "sha256": "03a9eb74244b242240516d4c157734e4b4927d1288849469c2fe8942db64d8bc",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -68,7 +68,7 @@
     {
       "path": "docs/screenshots/client-config.png",
       "kind": "capture",
-      "sha256": "ef42171ebe8bb10e2d9098ff58866919a2f4094abcaf6d21ceeff356ecb23943",
+      "sha256": "aaccaaf8ab888ee1344c3c4542c453449cbc523997648cc141fe2f6de681b707",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -84,7 +84,7 @@
     {
       "path": "docs/screenshots/config.png",
       "kind": "capture",
-      "sha256": "f0c8822f577d104a22eb862ef19164be730e3f1dfa82c4ef193cbf933d92c0fe",
+      "sha256": "fb4051723734f934b0beb6e731e4efcc79b62d46ec636aefbf455ff0ef6a8ee7",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -100,7 +100,7 @@
     {
       "path": "docs/screenshots/custom-health.png",
       "kind": "capture",
-      "sha256": "ac8b44ccb8dcf99d1d83eb0856acab0fd150270ccdf70b2a6e9d1f8623336f82",
+      "sha256": "b3cb9da1a38921685b0fd9f30490245ef8cd43f95de45c1ef050958ed332b1a1",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -116,7 +116,7 @@
     {
       "path": "docs/screenshots/menu.png",
       "kind": "capture",
-      "sha256": "3da3a5f5bff0490acf8d062b271090aec543457d3425d20ee4b8d6cd3f50090e",
+      "sha256": "3d586669dda5e50eb318069eaa912c5e227a7a48484b29da40bac23d396ae6e0",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -132,7 +132,7 @@
     {
       "path": "docs/screenshots/search.png",
       "kind": "capture",
-      "sha256": "ff24617a7f49bfa1c59427c2193a483478f4f0df35102a9d0f654c526b5a7712",
+      "sha256": "1c13da3c563609f20300cdbdad67cda7ad3016860846b384908ac0e8e897ce7c",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
