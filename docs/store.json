@@ -13,7 +13,7 @@
     {
       "file": "arena-fight.png",
       "title": "Fight in your own arena",
-      "description": "Eye of Cthulhu spawned at the Phase 2 preset over a beacon arena, with the spawn message in chat."
+      "description": "The Phase 2 preset starts the Eye of Cthulhu at 1,399 of 2,800 health above the beacon."
     },
     {
       "file": "beacon.png",
@@ -23,7 +23,7 @@
     {
       "file": "menu.png",
       "title": "Pick any boss",
-      "description": "The menu lists every loaded boss. Eye of Cthulhu is selected, with its phase presets and best times on the right."
+      "description": "The menu lists every loaded boss. Eye of Cthulhu is selected, with its phase presets and attempt count on the right."
     },
     {
       "file": "active-boss.png",
@@ -33,12 +33,22 @@
     {
       "file": "search.png",
       "title": "Find a boss fast",
-      "description": "Searching for skel finds Skeletron."
+      "description": "Searching for skel finds Skeletron and Skeletron Prime."
+    },
+    {
+      "file": "custom-health.png",
+      "title": "Start at any health",
+      "description": "King Slime spawned at 37% health through the /practice command, with the spawn message in chat."
     },
     {
       "file": "config.png",
       "title": "Settings",
       "description": "Settings for auto respawn, the respawn delay and clearing other enemies."
+    },
+    {
+      "file": "client-config.png",
+      "title": "Record messages",
+      "description": "Client setting to turn the chat line after each attempt on or off."
     }
   ]
 }

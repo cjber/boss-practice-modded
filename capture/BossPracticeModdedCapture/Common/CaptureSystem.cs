@@ -12,6 +12,7 @@ using Terraria.ID;
 using Terraria.IO;
 using Terraria.ModLoader;
 using Terraria.ModLoader.Config;
+using Terraria.UI;
 
 namespace BossPracticeModdedCapture.Common;
 
@@ -34,7 +35,9 @@ public class CaptureSystem : ModSystem
         "menu.png",
         "active-boss.png",
         "search.png",
+        "custom-health.png",
         "config.png",
+        "client-config.png",
     };
 
     private const int ShotWorld = 0;
@@ -42,12 +45,16 @@ public class CaptureSystem : ModSystem
     private const int ShotMenu = 2;
     private const int ShotActive = 3;
     private const int ShotSearch = 4;
-    private const int ShotConfig = 5;
+    private const int ShotCustomHealth = 5;
+    private const int ShotConfig = 6;
+    private const int ShotClientConfig = 7;
 
     // Eye of Cthulhu stands in for any boss; its Phase 2 preset is the second preset button.
     private const int EyeType = NPCID.EyeofCthulhu;
+    private const int KingSlimeType = NPCID.KingSlime;
     private const int SkeletronType = NPCID.SkeletronHead;
     private const int PhaseTwoButton = 1;
+    private const int CustomHealthPercent = 37;
     private const int FirstClearTicks = 5004;
     private const int SecondAttemptTicks = 1850;
 
@@ -209,13 +216,31 @@ public class CaptureSystem : ModSystem
             case ShotSearch:
                 UpdateSearchShot();
                 break;
+            case ShotCustomHealth:
+                UpdateCustomHealthShot();
+                break;
+            case ShotConfig:
+                UpdateConfigShot("BossPracticeConfig");
+                break;
+            case ShotClientConfig:
+                UpdateConfigShot("BossPracticeClientConfig");
+                break;
             default:
-                UpdateConfigShot();
+                Fail($"unknown shot index {shotIndex}");
                 break;
         }
     }
 
     // Scenes.
+
+    private static bool IsConfigShot(int index) => index == ShotConfig || index == ShotClientConfig;
+
+    private static void CloseConfigUi()
+    {
+        if (Main.inFancyUI)
+            IngameFancyUI.Close();
+        Main.playerInventory = false;
+    }
 
     private void StartShot(int index)
     {
@@ -224,7 +249,7 @@ public class CaptureSystem : ModSystem
         timer = 0;
         drawTimer = 0;
         waitingForSave = false;
-        Main.playerInventory = false;
+        CloseConfigUi();
         Main.HoverItem = new Item();
         Main.hoverItemName = "";
         Main.mouseText = false;
@@ -250,9 +275,23 @@ public class CaptureSystem : ModSystem
         player.selectedItem = 0;
         PlacePlayer(player);
         // Zoom and the tiles the focus sits above the floor put the floor on the lower third and the subject mid-frame.
-        // The config opens a paused fancy UI, so its frame keeps the floor near the bottom where daylight still lights it.
-        zoom = shotIndex == ShotWorld ? 2.2f : shotIndex == ShotBeacon || shotIndex == ShotConfig ? 3.2f : shotIndex == ShotActive ? 1.6f : 2f;
-        float focusRise = shotIndex == ShotWorld ? 7f : shotIndex == ShotBeacon ? 2.5f : shotIndex == ShotConfig ? 5.2f : 3f;
+        // The config shots open a paused fancy UI, so their frame keeps the floor near the bottom where daylight still lights it.
+        zoom = shotIndex switch
+        {
+            ShotWorld => 2.2f,
+            ShotCustomHealth => 2.4f,
+            ShotBeacon or ShotConfig or ShotClientConfig => 3.2f,
+            ShotActive => 1.6f,
+            _ => 2f,
+        };
+        float focusRise = shotIndex switch
+        {
+            ShotWorld => 7f,
+            ShotCustomHealth => 4.5f,
+            ShotBeacon => 2.5f,
+            ShotConfig or ShotClientConfig => 5.2f,
+            _ => 3f,
+        };
         cameraFocus = new Vector2(baseX * 16f + 8f, (groundY - focusRise) * 16f);
         hasCameraFocus = true;
         Mod.Logger.Info($"{Prefix} STAGED {ShotFiles[index]}");
@@ -347,18 +386,39 @@ public class CaptureSystem : ModSystem
         }
     }
 
-    private void UpdateConfigShot()
+    private void UpdateCustomHealthShot()
+    {
+        if (phase == 0 && timer >= 20)
+        {
+            RunPracticeCommand($"/practice {Lang.GetNPCNameValue(KingSlimeType)} {CustomHealthPercent}%");
+            if (done)
+                return;
+            if (!HasActiveBossAtPercent(KingSlimeType, CustomHealthPercent))
+            {
+                Fail($"practice command did not spawn King Slime at {CustomHealthPercent}% health");
+                return;
+            }
+            phase = 1;
+            timer = 0;
+        }
+        else if (phase == 1 && timer >= 60)
+        {
+            RequestSave();
+        }
+    }
+
+    private void UpdateConfigShot(string configName)
     {
         if (phase == 0 && timer >= 30)
         {
-            ModConfig? config = practice?.GetConfig("BossPracticeConfig");
+            ModConfig? config = practice?.GetConfig(configName);
             if (config == null)
             {
-                Fail("BossPracticeConfig not found");
+                Fail($"{configName} not found");
                 return;
             }
             config.Open(null, null, true, false);
-            Mod.Logger.Info($"{Prefix} opened config UI");
+            Mod.Logger.Info($"{Prefix} opened {configName} UI");
             drawTimer = 0;
             phase = 1;
             timer = 0;
@@ -460,6 +520,46 @@ public class CaptureSystem : ModSystem
         return (string)service.GetMethod("Spawn")!.Invoke(null, new[] { Main.LocalPlayer, entry, percent, true })!;
     }
 
+    private void RunPracticeCommand(string input)
+    {
+        ModCommand? command = practice?.GetContent<ModCommand>()
+            .FirstOrDefault(c => c.Command.Equals("practice", StringComparison.OrdinalIgnoreCase));
+        if (command == null)
+        {
+            Fail("practice command not found");
+            return;
+        }
+        string[] parts = input.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        string[] args = parts.Length > 1 ? parts[1..] : Array.Empty<string>();
+        command.Action(new CaptureCommandCaller(), input, args);
+    }
+
+    private static bool HasActiveBossAtPercent(int type, int percent)
+    {
+        foreach (NPC npc in Main.npc)
+        {
+            if (!npc.active || npc.type != type || npc.life <= 0 || npc.lifeMax <= 0)
+                continue;
+            int expected = Math.Max(1, (int)((long)npc.lifeMax * percent / 100L));
+            if (npc.life == expected)
+                return true;
+        }
+        return false;
+    }
+
+    private sealed class CaptureCommandCaller : CommandCaller
+    {
+        public CommandType CommandType => CommandType.Chat;
+        public Player Player => Main.LocalPlayer;
+
+        public void Reply(string text, Color color = default)
+        {
+            Color tint = color == default ? Color.White : color;
+            foreach (string line in text.Split('\n'))
+                Main.NewText(line, tint);
+        }
+    }
+
     private void ClearPractice()
     {
         Type? service = practiceCode?.GetType(Namespace + "PracticeService");
@@ -541,8 +641,16 @@ public class CaptureSystem : ModSystem
             if (!npc.active || !npc.boss)
                 continue;
             npc.velocity = Vector2.Zero;
-            // The menu shot's panel covers the middle, so its boss sits to the right of the panel.
-            npc.Center = player.Center + (shotIndex == ShotActive ? new Vector2(390f, -150f) : new Vector2(110f, -150f));
+            if (shotIndex == ShotCustomHealth)
+            {
+                // King Slime rests on the grass facing the player instead of floating in midair.
+                npc.Bottom = new Vector2(player.Center.X + 110f, groundY * 16f);
+            }
+            else
+            {
+                // The menu shot's panel covers the middle, so its boss sits to the right of the panel.
+                npc.Center = player.Center + (shotIndex == ShotActive ? new Vector2(390f, -150f) : new Vector2(110f, -150f));
+            }
             npc.timeLeft = 600;
         }
     }
@@ -583,7 +691,7 @@ public class CaptureSystem : ModSystem
         }
         if (done)
             return;
-        if (shotIndex == ShotConfig && phase == 1)
+        if (IsConfigShot(shotIndex) && phase == 1)
         {
             drawTimer++;
             if (drawTimer >= 45)
@@ -609,6 +717,8 @@ public class CaptureSystem : ModSystem
         }
         waitingForSave = false;
         Mod.Logger.Info($"{Prefix} SAVED {pendingFile}");
+        if (IsConfigShot(shotIndex))
+            CloseConfigUi();
         savedCount++;
         shotIndex = -1;
         phase = 0;

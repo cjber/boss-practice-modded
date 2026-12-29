@@ -1,0 +1,135 @@
+{
+	"Keybinds.OpenMenu.DisplayName": "Apri allenamento con i boss",
+	"UI": {
+		"Title": "Allenamento con i boss",
+		"Subtitle": "Evoca qualsiasi boss del gioco base o delle mod caricate con la vita che preferisci.",
+		"SearchPlaceholder": "Cerca boss o mod",
+		"FilterAll": "Tutti i boss",
+		"FilterVanilla": "Gioco base",
+		"FilterMod": "Mod: {0}",
+		"Count": "{0} boss su {1}",
+		"Empty": "Nessun boss trovato.",
+		"SelectHint": "Scegli un boss e la sua vita iniziale.",
+		"SelectHintDetail": "Qui compaiono automaticamente i boss delle mod attive.",
+		"SourceVanilla": "Origine: Terraria (gioco base)",
+		"SourceMod": "Origine: {0}",
+		"StartPhase": "Vita iniziale",
+		"Phase1": "Fase 1",
+		"Phase2": "Fase 2",
+		"Phase3": "Fase 3",
+		"Final": "Finale",
+		"PercentFull": "{0}%",
+		"PercentBelow": "<{0}%",
+		"PhaseButton": "{0} {1}",
+		"PhaseFullInfo": "La fase 1 imposta la vita al 100%. Il boss decide quando cambiare fase.",
+		"PhaseBelowInfo": "{0}: vita appena sotto il {1}%. Il boss decide quando cambiare fase.",
+		"Spawn": "Evoca boss",
+		"ActiveTitle": "Boss di allenamento attivo",
+		"NoActiveBoss": "Nessun boss di allenamento attivo.",
+		"Respawning": "Nuova evocazione di {0}...",
+		"RespawningAt": "Prossimo tentativo con il {0}% di vita.",
+		"RespawningBelow": "Prossimo tentativo appena sotto il {0}% di vita.",
+		"ActiveHealth": "Vita: {0} / {1} ({2}%)",
+		"JumpLabel": "Imposta vita del boss attivo",
+		"Despawn": "Rimuovi",
+		"SpawnRequested": "Richiesta al server l’evocazione di {0}.",
+		"JumpRequested": "Richiesta al server la modifica della vita del boss attivo.",
+		"ClearRequested": "Richiesta al server la rimozione del boss di allenamento.",
+		"NoActiveStatus": "Nessun boss di allenamento attivo.",
+		"NoPhasesInfo": "{0} non ha fasi e inizia sempre con la vita al massimo.",
+		"NoPhasesJump": "Non puoi modificare la vita di questo boss.",
+		"ActiveTimer": "Tentativo {0}: {1} (record: {2})",
+		"ActiveTimerOver": "Ultimo tentativo: {0} (record: {1})",
+		"NoBest": "nessuno",
+		"RecordsTitle": "I tuoi record",
+		"ResetRecord": "Azzera i record",
+		"RecordsNone": "Nessun tentativo.",
+		"RecordsSummary": "Tentativi {0}   Vittorie {1}   Morti {2}",
+		"RecordsBestEntry": "{0} {1}",
+		"RecordsBest": "Record: {0}",
+		"RecordsNoBest": "Nessuna vittoria."
+	},
+	"Bosses": {
+		"TheTwins": "Gemelli",
+		"MoonLord": "Signore della Luna"
+	},
+	"Attempts": {
+		"StartCustom": "inizio personalizzato",
+		"Died": "Morte contro {0} dopo {1}. Inizio: {2}.",
+		"Cleared": "Vittoria contro {0}. Inizio: {1}, tempo: {2}. Record: {3}.",
+		"ClearedNewBest": "Vittoria contro {0}. Inizio: {1}, tempo: {2}. Nuovo record! Precedente: {3}.",
+		"ClearedFirst": "Vittoria contro {0}. Inizio: {1}, tempo: {2}. Il tuo primo record!",
+		"ClearedCustom": "Vittoria contro {0}. Inizio: {1}, tempo: {2}."
+	},
+	"Messages": {
+		"NoPlayer": "Entra in un mondo prima di allenarti.",
+		"UnknownBoss": "Questo boss non è tra quelli caricati.",
+		"PlayerDead": "Non puoi evocare un boss di allenamento dopo la morte.",
+		"SpawnFailed": "Impossibile evocare {0}. Nessuno spazio libero per i PNG.",
+		"Spawned": "Evocazione di {0} con il {1}% di vita.",
+		"Jumped": "Vita di {0} impostata al {1}%.",
+		"Cleared": "Boss di allenamento rimosso.",
+		"NeedsUnderworld": "{0} appare solo negli Inferi. Vai prima lì.",
+		"NoPhases": "{0} inizia sempre con la vita al massimo. Non puoi cambiarla in battaglia.",
+		"ArenaBuilt": "Punto di rinascita impostato. L’arena circonda il faro.",
+		"ArenaPartial": "Punto di rinascita impostato. Piazzate {0} parti dell’arena su {1}. I blocchi esistenti impediscono di piazzare il resto.",
+		"ArenaRefused": "Mettiti accanto a un faro di allenamento per costruire l’arena.",
+		"BeaconSetRequested": "Punto di rinascita impostato. Richiesta al server la costruzione dell’arena."
+	},
+	"Items": {
+		"PracticeBeacon": {
+			"DisplayName": "Faro di allenamento",
+			"Tooltip": "Dopo averlo piazzato, fai clic destro per rinascere qui e costruire un’arena.\nRimuovilo col piccone per smontare l’arena."
+		}
+	},
+	"Tiles.PracticeBeaconTile.MapEntry": "Faro di allenamento",
+	"Command": {
+		"Usage": "/practice list [mod] | /practice <boss> [health%] [phase <1-4>] | /practice phase <1-4> | /practice clear | /practice records [boss] | /practice resetrecords [boss]",
+		"Description": "Evoca un boss con la vita scelta, regolala in base alla fase o rimuovilo. Il boss decide quando cambiare fase.",
+		"AllSources": "tutti i boss caricati",
+		"ListHeader": "Boss corrispondenti a «{0}» ({1}):",
+		"ListNone": "Nessun boss corrisponde a «{0}».",
+		"ListEntryMod": "{0} ({1})",
+		"ListMore": "... e altri {0}.",
+		"LookupNotFound": "Nessun boss corrisponde a «{0}». Prova /practice list.",
+		"RecordLine": "{0}: Tentativi {1}   Vittorie {2}   Morti {3}",
+		"RecordBest": "{0}: {1}",
+		"RecordsNone": "Nessun record. Sconfiggi un boss di allenamento per stabilirne uno.",
+		"RecordNone": "Nessun record per {0}.",
+		"RecordsReset": "Record dei boss azzerati: {0}",
+		"RecordReset": "Record di {0} azzerati.",
+		"LookupAmbiguous": "«{0}» corrisponde a più boss: {1}.",
+		"Errors": {
+			"ClearArgs": "clear non accetta argomenti.",
+			"PhaseUsage": "Usa /practice phase <1-4> per regolare la vita del boss attivo.",
+			"PhaseRange": "Scegli una fase da 1 a 4.",
+			"BothPercentAndPhase": "Indica la percentuale di vita o la fase, non entrambe.",
+			"PercentRange": "La vita deve essere compresa tra l’1 e il 100%.",
+			"BossMissing": "Inserisci il nome di un boss. Vedi /practice help."
+		}
+	},
+	"Configs": {
+		"BossPracticeConfig": {
+			"DisplayName": "Impostazioni di allenamento",
+			"AutoRespawn": {
+				"Label": "Rievoca il boss dopo ogni tentativo",
+				"Tooltip": "Dopo la tua morte o vittoria, lo stesso boss riappare con la stessa vita iniziale. Disattiva per i combattimenti singoli."
+			},
+			"RespawnDelaySeconds": {
+				"Label": "Attesa per la ricomparsa (secondi)",
+				"Tooltip": "Secondi prima del prossimo tentativo."
+			},
+			"ClearOtherEnemies": {
+				"Label": "Rimuovi gli altri nemici",
+				"Tooltip": "Rimuove i nemici quando evochi o rimuovi il boss. Restano i PNG cittadini, gli animaletti e i manichini da allenamento."
+			}
+		},
+		"BossPracticeClientConfig": {
+			"DisplayName": "Le tue impostazioni di allenamento",
+			"ChatLines": {
+				"Label": "Messaggio in chat dopo ogni tentativo",
+				"Tooltip": "Mostra in chat esito, tempo e record dopo ogni tentativo."
+			}
+		}
+	}
+}

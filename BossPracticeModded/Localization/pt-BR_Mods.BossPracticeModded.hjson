@@ -1,0 +1,135 @@
+{
+	"Keybinds.OpenMenu.DisplayName": "Abrir treino com chefes",
+	"UI": {
+		"Title": "Treino com chefes",
+		"Subtitle": "Invoque qualquer chefe do jogo base ou dos mods carregados com a vida que escolher.",
+		"SearchPlaceholder": "Buscar chefes ou mods",
+		"FilterAll": "Todos os chefes",
+		"FilterVanilla": "Jogo base",
+		"FilterMod": "Mod: {0}",
+		"Count": "{0} de {1} chefes",
+		"Empty": "Nenhum chefe encontrado.",
+		"SelectHint": "Escolha um chefe e sua vida inicial.",
+		"SelectHintDetail": "Os chefes dos mods ativos aparecem aqui automaticamente.",
+		"SourceVanilla": "Origem: Terraria (jogo base)",
+		"SourceMod": "Origem: {0}",
+		"StartPhase": "Vida inicial",
+		"Phase1": "Fase 1",
+		"Phase2": "Fase 2",
+		"Phase3": "Fase 3",
+		"Final": "Final",
+		"PercentFull": "{0}%",
+		"PercentBelow": "<{0}%",
+		"PhaseButton": "{0} {1}",
+		"PhaseFullInfo": "A fase 1 define a vida em 100%. O chefe controla as mudanças de fase.",
+		"PhaseBelowInfo": "{0}: vida logo abaixo de {1}%. O chefe controla as mudanças de fase.",
+		"Spawn": "Invocar chefe",
+		"ActiveTitle": "Chefe de treino ativo",
+		"NoActiveBoss": "Nenhum chefe de treino ativo.",
+		"Respawning": "Invocando {0} de novo...",
+		"RespawningAt": "Próxima tentativa com {0}% de vida.",
+		"RespawningBelow": "Próxima tentativa com pouco menos de {0}% de vida.",
+		"ActiveHealth": "Vida: {0} / {1} ({2}%)",
+		"JumpLabel": "Ajustar vida do chefe ativo",
+		"Despawn": "Dispensar",
+		"SpawnRequested": "Solicitação enviada ao servidor para invocar {0}.",
+		"JumpRequested": "Solicitação enviada ao servidor para ajustar a vida do chefe ativo.",
+		"ClearRequested": "Solicitação enviada ao servidor para dispensar o chefe de treino.",
+		"NoActiveStatus": "Nenhum chefe de treino ativo.",
+		"NoPhasesInfo": "{0} não tem fases e sempre começa com a vida cheia.",
+		"NoPhasesJump": "Não é possível ajustar a vida deste chefe.",
+		"ActiveTimer": "Tentativa {0}: {1} (recorde: {2})",
+		"ActiveTimerOver": "Última tentativa: {0} (recorde: {1})",
+		"NoBest": "nenhum",
+		"RecordsTitle": "Seus recordes",
+		"ResetRecord": "Zerar recordes",
+		"RecordsNone": "Nenhuma tentativa.",
+		"RecordsSummary": "Tentativas {0}   Vitórias {1}   Mortes {2}",
+		"RecordsBestEntry": "{0} {1}",
+		"RecordsBest": "Recorde: {0}",
+		"RecordsNoBest": "Nenhuma vitória."
+	},
+	"Bosses": {
+		"TheTwins": "Os Gêmeos",
+		"MoonLord": "Senhor da Lua"
+	},
+	"Attempts": {
+		"StartCustom": "início personalizado",
+		"Died": "Você morreu contra {0} após {1}. Início: {2}.",
+		"Cleared": "Vitória contra {0}. Início: {1}, tempo: {2}. Recorde: {3}.",
+		"ClearedNewBest": "Vitória contra {0}. Início: {1}, tempo: {2}. Novo recorde! Anterior: {3}.",
+		"ClearedFirst": "Vitória contra {0}. Início: {1}, tempo: {2}. Seu primeiro recorde!",
+		"ClearedCustom": "Vitória contra {0}. Início: {1}, tempo: {2}."
+	},
+	"Messages": {
+		"NoPlayer": "Entre em um mundo antes de treinar.",
+		"UnknownBoss": "Esse chefe não está na lista de chefes carregados.",
+		"PlayerDead": "Você não pode invocar um chefe de treino enquanto estiver morto.",
+		"SpawnFailed": "Não foi possível invocar {0}. Não há espaço para NPCs.",
+		"Spawned": "{0} surgiu com {1}% de vida.",
+		"Jumped": "Vida de {0} ajustada para {1}%.",
+		"Cleared": "Chefe de treino dispensado.",
+		"NeedsUnderworld": "{0} só aparece no Submundo. Vá até lá primeiro.",
+		"NoPhases": "{0} sempre começa com a vida cheia. Não dá para alterá-la em combate.",
+		"ArenaBuilt": "Ponto de renascimento definido. A arena cerca o sinalizador.",
+		"ArenaPartial": "Ponto de renascimento definido. {0} de {1} peças da arena colocadas. Blocos impedem a colocação das demais.",
+		"ArenaRefused": "Fique ao lado de um sinalizador de treino para construir a arena.",
+		"BeaconSetRequested": "Ponto de renascimento definido. Construção da arena solicitada ao servidor."
+	},
+	"Items": {
+		"PracticeBeacon": {
+			"DisplayName": "Sinalizador de treino",
+			"Tooltip": "Após colocar, clique com o botão direito para renascer aqui e construir uma arena.\nRemova com a picareta para desmontar a arena."
+		}
+	},
+	"Tiles.PracticeBeaconTile.MapEntry": "Sinalizador de treino",
+	"Command": {
+		"Usage": "/practice list [mod] | /practice <boss> [health%] [phase <1-4>] | /practice phase <1-4> | /practice clear | /practice records [boss] | /practice resetrecords [boss]",
+		"Description": "Invoque um chefe com a vida escolhida, ajuste a vida pela fase ou dispense o chefe. Ele controla as mudanças de fase.",
+		"AllSources": "todos os chefes carregados",
+		"ListHeader": "Chefes que correspondem a “{0}” ({1}):",
+		"ListNone": "Nenhum chefe corresponde a “{0}”.",
+		"ListEntryMod": "{0} ({1})",
+		"ListMore": "... e mais {0}.",
+		"LookupNotFound": "Nenhum chefe corresponde a “{0}”. Tente /practice list.",
+		"RecordLine": "{0}: Tentativas {1}   Vitórias {2}   Mortes {3}",
+		"RecordBest": "{0}: {1}",
+		"RecordsNone": "Nenhum recorde. Derrote um chefe de treino para marcar um.",
+		"RecordNone": "Nenhum recorde para {0}.",
+		"RecordsReset": "Recordes de chefes zerados: {0}",
+		"RecordReset": "Recordes de {0} zerados.",
+		"LookupAmbiguous": "“{0}” corresponde a vários chefes: {1}.",
+		"Errors": {
+			"ClearArgs": "clear não aceita argumentos.",
+			"PhaseUsage": "Use /practice phase <1-4> para ajustar a vida do chefe ativo.",
+			"PhaseRange": "Escolha uma fase de 1 a 4.",
+			"BothPercentAndPhase": "Indique a porcentagem de vida ou a fase, apenas uma opção.",
+			"PercentRange": "A vida deve ficar entre 1 e 100 por cento.",
+			"BossMissing": "Digite o nome de um chefe. Veja /practice help."
+		}
+	},
+	"Configs": {
+		"BossPracticeConfig": {
+			"DisplayName": "Configurações de treino",
+			"AutoRespawn": {
+				"Label": "Invocar o chefe após cada tentativa",
+				"Tooltip": "Se você ou o chefe morrer, o mesmo chefe reaparece com a mesma vida inicial. Desative para lutas individuais."
+			},
+			"RespawnDelaySeconds": {
+				"Label": "Tempo para reaparecer (segundos)",
+				"Tooltip": "Segundos até a próxima tentativa."
+			},
+			"ClearOtherEnemies": {
+				"Label": "Remover outros inimigos",
+				"Tooltip": "Remove os inimigos ao invocar ou dispensar o chefe. NPCs da cidade, bichinhos e bonecos de treino ficam."
+			}
+		},
+		"BossPracticeClientConfig": {
+			"DisplayName": "Suas configurações de treino",
+			"ChatLines": {
+				"Label": "Mensagem no chat após cada tentativa",
+				"Tooltip": "Mostra no chat o resultado, o tempo e seu recorde após cada tentativa."
+			}
+		}
+	}
+}

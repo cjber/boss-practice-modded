@@ -1,0 +1,135 @@
+{
+	"Keybinds.OpenMenu.DisplayName": "Ouvrir l’entraînement aux boss",
+	"UI": {
+		"Title": "Entraînement aux boss",
+		"Subtitle": "Invoquez un boss du jeu de base ou des mods chargés avec la vie de votre choix.",
+		"SearchPlaceholder": "Rechercher un boss ou un mod",
+		"FilterAll": "Tous les boss",
+		"FilterVanilla": "Jeu de base",
+		"FilterMod": "Mod : {0}",
+		"Count": "{0} boss sur {1}",
+		"Empty": "Aucun boss trouvé.",
+		"SelectHint": "Choisissez un boss et sa vie de départ.",
+		"SelectHintDetail": "Les boss des mods actifs apparaissent ici automatiquement.",
+		"SourceVanilla": "Source : Terraria (jeu de base)",
+		"SourceMod": "Source : {0}",
+		"StartPhase": "Vie de départ",
+		"Phase1": "Phase 1",
+		"Phase2": "Phase 2",
+		"Phase3": "Phase 3",
+		"Final": "Phase finale",
+		"PercentFull": "{0}%",
+		"PercentBelow": "<{0}%",
+		"PhaseButton": "{0} {1}",
+		"PhaseFullInfo": "La phase 1 fixe la vie à 100 %. Le boss décide des changements de phase.",
+		"PhaseBelowInfo": "{0} : vie juste en dessous de {1} %. Le boss décide des changements de phase.",
+		"Spawn": "Invoquer le boss",
+		"ActiveTitle": "Boss d’entraînement actif",
+		"NoActiveBoss": "Aucun boss d’entraînement actif.",
+		"Respawning": "Nouvelle invocation de {0}...",
+		"RespawningAt": "Prochain essai à {0} % de vie.",
+		"RespawningBelow": "Prochain essai juste en dessous de {0} % de vie.",
+		"ActiveHealth": "Vie : {0} / {1} ({2} %)",
+		"JumpLabel": "Régler la vie du boss actif",
+		"Despawn": "Renvoyer",
+		"SpawnRequested": "Invocation de {0} demandée au serveur.",
+		"JumpRequested": "Changement de vie du boss actif demandé au serveur.",
+		"ClearRequested": "Renvoi du boss d’entraînement demandé au serveur.",
+		"NoActiveStatus": "Aucun boss d’entraînement actif.",
+		"NoPhasesInfo": "{0} n’a pas de phases et commence toujours avec toute sa vie.",
+		"NoPhasesJump": "Impossible de modifier la vie de ce boss.",
+		"ActiveTimer": "Essai {0} : {1} (record : {2})",
+		"ActiveTimerOver": "Dernier essai : {0} (record : {1})",
+		"NoBest": "aucun",
+		"RecordsTitle": "Vos records",
+		"ResetRecord": "Réinitialiser les records",
+		"RecordsNone": "Aucun essai.",
+		"RecordsSummary": "Essais {0}   Victoires {1}   Morts {2}",
+		"RecordsBestEntry": "{0} {1}",
+		"RecordsBest": "Record : {0}",
+		"RecordsNoBest": "Aucune victoire."
+	},
+	"Bosses": {
+		"TheTwins": "Les Jumeaux",
+		"MoonLord": "Seigneur de la lune"
+	},
+	"Attempts": {
+		"StartCustom": "départ personnalisé",
+		"Died": "Mort face à {0} après {1}. Départ : {2}.",
+		"Cleared": "Victoire contre {0}. Départ : {1}, temps : {2}. Record : {3}.",
+		"ClearedNewBest": "Victoire contre {0}. Départ : {1}, temps : {2}. Nouveau record ! Ancien : {3}.",
+		"ClearedFirst": "Victoire contre {0}. Départ : {1}, temps : {2}. Votre premier record !",
+		"ClearedCustom": "Victoire contre {0}. Départ : {1}, temps : {2}."
+	},
+	"Messages": {
+		"NoPlayer": "Rejoignez un monde avant de vous entraîner.",
+		"UnknownBoss": "Ce boss ne figure pas parmi les boss chargés.",
+		"PlayerDead": "Impossible d’invoquer un boss d’entraînement après votre mort.",
+		"SpawnFailed": "Invocation de {0} impossible. Plus de place pour les PNJ.",
+		"Spawned": "Invocation de {0} avec {1} % de vie.",
+		"Jumped": "Vie de {0} réglée à {1} %.",
+		"Cleared": "Boss d’entraînement renvoyé.",
+		"NeedsUnderworld": "{0} apparaît uniquement en Enfer. Allez-y d’abord.",
+		"NoPhases": "{0} commence toujours avec toute sa vie. Impossible de la modifier en combat.",
+		"ArenaBuilt": "Point de retour défini. L’arène entoure la balise.",
+		"ArenaPartial": "Point de retour défini. {0} éléments de l’arène sur {1} en place. Des blocs gênent la pose du reste.",
+		"ArenaRefused": "Placez-vous près d’une balise d’entraînement pour construire l’arène.",
+		"BeaconSetRequested": "Point de retour défini. Construction de l’arène demandée au serveur."
+	},
+	"Items": {
+		"PracticeBeacon": {
+			"DisplayName": "Balise d’entraînement",
+			"Tooltip": "Après avoir posé la balise, faites un clic droit pour réapparaître ici et construire une arène.\nRetirez-la à la pioche pour démonter l’arène."
+		}
+	},
+	"Tiles.PracticeBeaconTile.MapEntry": "Balise d’entraînement",
+	"Command": {
+		"Usage": "/practice list [mod] | /practice <boss> [health%] [phase <1-4>] | /practice phase <1-4> | /practice clear | /practice records [boss] | /practice resetrecords [boss]",
+		"Description": "Invoquez un boss avec la vie voulue, réglez-la selon une phase ou renvoyez-le. Le boss décide des changements de phase.",
+		"AllSources": "tous les boss chargés",
+		"ListHeader": "Boss correspondant à « {0} » ({1}) :",
+		"ListNone": "Aucun boss ne correspond à « {0} ».",
+		"ListEntryMod": "{0} ({1})",
+		"ListMore": "... et {0} autres.",
+		"LookupNotFound": "Aucun boss ne correspond à « {0} ». Essayez /practice list.",
+		"RecordLine": "{0}: Essais {1}   Victoires {2}   Morts {3}",
+		"RecordBest": "{0}: {1}",
+		"RecordsNone": "Aucun record. Battez un boss d’entraînement pour en établir un.",
+		"RecordNone": "Aucun record pour {0}.",
+		"RecordsReset": "Records de boss réinitialisés : {0}",
+		"RecordReset": "Records de {0} réinitialisés.",
+		"LookupAmbiguous": "« {0} » correspond à plusieurs boss : {1}.",
+		"Errors": {
+			"ClearArgs": "clear n’accepte aucun argument.",
+			"PhaseUsage": "Réglez la vie du boss actif avec /practice phase <1-4>.",
+			"PhaseRange": "Choisissez une phase de 1 à 4.",
+			"BothPercentAndPhase": "Indiquez soit le pourcentage de vie, soit la phase.",
+			"PercentRange": "La vie doit être comprise entre 1 et 100 %.",
+			"BossMissing": "Saisissez le nom d’un boss. Voir /practice help."
+		}
+	},
+	"Configs": {
+		"BossPracticeConfig": {
+			"DisplayName": "Paramètres d’entraînement",
+			"AutoRespawn": {
+				"Label": "Réinvoquer le boss après chaque essai",
+				"Tooltip": "Après votre mort ou votre victoire, le même boss revient avec la même vie de départ. Désactivez cette option pour les combats individuels."
+			},
+			"RespawnDelaySeconds": {
+				"Label": "Délai de retour (secondes)",
+				"Tooltip": "Secondes avant l’essai suivant."
+			},
+			"ClearOtherEnemies": {
+				"Label": "Retirer les autres ennemis",
+				"Tooltip": "À l’invocation ou au renvoi du boss, retire les ennemis. Les PNJ de ville, les petites créatures et les mannequins restent."
+			}
+		},
+		"BossPracticeClientConfig": {
+			"DisplayName": "Vos paramètres d’entraînement",
+			"ChatLines": {
+				"Label": "Message après chaque essai",
+				"Tooltip": "Affiche dans le chat le résultat, le temps et votre record après chaque essai."
+			}
+		}
+	}
+}

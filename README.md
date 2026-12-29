@@ -22,55 +22,69 @@ To build from source you need the .NET 8 SDK. Run `scripts/gate.sh` and copy `di
 
 ## Fight in your own arena
 
-The Practice Beacon builds three rows of platforms with a campfire on the middle row and a heart lantern above it, so you have room to dodge and a little regeneration while you learn the pattern. Here the Eye of Cthulhu is spawned with the Phase 2 preset at just under 50% health.
+The Practice Beacon builds three rows of platforms. Two campfires on the lowest row and two heart lanterns under the middle row help you recover health while you dodge.
 
-![Eye of Cthulhu in its second phase over a beacon arena, with the boss bar and spawn message](docs/screenshots/arena-fight.png)
+![Eye of Cthulhu above the arena with 1,399 of 2,800 health](docs/screenshots/arena-fight.png)
 
-Eye of Cthulhu spawned with the Phase 2 preset over a beacon arena, with the spawn message in chat.
+The Phase 2 preset starts the Eye just below half health. The boss controls when it transforms.
 
 ## Place a Practice Beacon
 
 Craft the beacon at a work bench from 50 stone blocks, 30 wood and 5 torches. Right-click it to respawn beside it and to build the arena in the air above: three platform rows, two campfires and two heart lanterns. Pieces only go on empty tiles, so your builds stay, and mining the beacon takes the arena down. Right-click again to repair a damaged arena.
 
-![The Practice Beacon beside the player, with the arena built above it in daylight](docs/screenshots/beacon.png)
+![Practice Beacon beside the player under the lowest platform](docs/screenshots/beacon.png)
 
-The beacon and its arena in daylight. Each time you respawn, you return to the beacon.
+You return to the beacon when you respawn.
 
 ## Pick any boss
 
 Press P to open the list of every loaded boss, vanilla or modded. A boss made of several parts is one entry: the Twins spawn as both eyes and the Moon Lord is one fight. Choose Phase 1 (full health), Phase 2 (just under 50%), Phase 3 (just under 25%) or Final (just under 10%). The boss controls its phase changes.
 
-![Boss Practice menu with Eye of Cthulhu selected and the Phase 2 preset chosen](docs/screenshots/menu.png)
+![Eye of Cthulhu selected with one attempt and no clears](docs/screenshots/menu.png)
 
-The menu lists every loaded boss. Eye of Cthulhu is selected, with its phase presets and best times on the right.
+Choose a boss on the left and its starting health on the right.
 
 ## Time every attempt
 
 Each attempt is timed. Your character keeps attempts and the last result for each boss, with separate best clear times for each starting preset. Use the active boss panel to set health mid-fight. The boss controls its phase changes. Practice drops no loot and sets no boss-defeat flags, so it never moves your world forward.
 
-![Active boss panel showing the attempt timer and a saved best time](docs/screenshots/active-boss.png)
+![Active fight with a running timer and a saved Phase 2 best time](docs/screenshots/active-boss.png)
 
-The panel shows the running attempt timer. The best time comes from an earlier clear.
+Compare the current attempt with your best time for the same preset.
 
 ## Find a boss fast
 
 Type in the search box or use the mod filter to narrow the list as you go. Skeletron is one entry, whichever of its parts you fight. Use chat to choose a custom health percentage or one of the same presets. `/practice list [mod]`, `/practice <boss> [health%] [phase <1-4>]`, `/practice phase <1-4>`, `/practice clear`, `/practice records [boss]` and `/practice resetrecords [boss]`.
 
-![Searching the boss list for skel shows Skeletron once](docs/screenshots/search.png)
+![Skeletron selected above Skeletron Prime in the search results](docs/screenshots/search.png)
 
-Searching for skel finds Skeletron.
+Searching for `skel` finds both bosses. Skeletron appears once, even though it has several parts.
+
+## Start at any health
+
+![King Slime with 740 of 2,000 health and the spawn message in chat](docs/screenshots/custom-health.png)
+
+Use the boss name shown by `/practice list`. In English, `/practice king slime 37%` starts King Slime at 37% health.
 
 ## Settings
 
 Turn on auto respawn to restart the same boss with the same starting health or preset after you die, with a delay you choose. Arena cleanup removes other hostile enemies when a practice fight starts or ends. Town NPCs, critters and target dummies stay.
 
-![Boss Practice Modded settings page](docs/screenshots/config.png)
+![Server settings for boss respawns, delay and arena cleanup](docs/screenshots/config.png)
 
-Settings for auto respawn, the respawn delay and clearing other enemies.
+Set the delay in seconds or turn automatic respawns off.
+
+![Chat line after each attempt enabled in Your Practice Settings](docs/screenshots/client-config.png)
+
+Turn off the chat line in Your Practice Settings to keep recording attempts quietly.
 
 ## Records
 
 Records follow your character between worlds. A run from a custom health percent counts as an attempt but has no best time. In multiplayer, the server works out the result and sends it to the player the boss was spawned for. That player's game saves the record and prints the chat lines, and the `/practice records` commands read only your own character. Turn the chat lines off in the client config. Setting the active boss to another phase preset changes its health and starts a new attempt from that preset. Removing the mod leaves your character loadable.
+
+## Languages
+
+The mod is available in English, French, German, Italian, Polish, Brazilian Portuguese, Russian, Simplified Chinese and Spanish. All languages except English are machine translated. Corrections are welcome.
 
 ## Compatibility
 

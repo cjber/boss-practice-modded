@@ -1,26 +1,26 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "090b95cc4e85bcf36ce5cbb769f5ed996702451acd1918bb1a81616a3c048fa3",
-  "source_commit": "c2974947e328057999949dfcceec8080d467fb8d",
+  "input_digest": "2922c5011c4706922445cbd2bbd5a154a38dd5ac16ea022cf59a4f5a2d140f7f",
+  "source_commit": "a015d2a41254d15f8a9edd06daf45cce2c7c013a",
   "capture": {
     "script": "scripts/capture.sh",
     "where": "local",
-    "finished_at": "2026-12-23T01:26:01Z"
+    "finished_at": "2026-12-29T22:17:56Z"
   },
   "review": {
-    "reviewer": "model:claude-sonnet-5-6",
-    "reviewed_at": "2026-12-23T01:30:37Z",
+    "reviewer": "model:gpt-6",
+    "reviewed_at": "2026-12-29T22:18:55Z",
     "coverage": {
       "verdict": "pass",
-      "note": "Menu, search, spawn, active fight, beacon and settings are shown; the change alters no screen"
+      "note": "The arena, beacon, boss picker, presets, search, records, timer, custom health and both settings screens each have a visible example."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/active-boss.png",
       "kind": "capture",
-      "sha256": "18b10fe94365907a94d3dcb00a700a352d63e539381b553605a39b47dd2436df",
+      "sha256": "cf3c4ddfbd2ee2d23af38309b04c7bc2be9066dce5a599445e9508a85cf8fe95",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -29,15 +29,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Active boss panel with timer and records, boss visible"
+      "note": "The attempt timer and saved preset time fit beside the Eye."
     },
     {
       "path": "docs/screenshots/arena-fight.png",
       "kind": "capture",
-      "sha256": "de4517d442200db063aec6c55e66eb8b7de60b663b7a20b96d4a698d76f7bd80",
+      "sha256": "cc35f6688936e038987e6fd3244609e6a07c7848f10abe34e09d53274fdfc558",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -46,15 +45,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Phase 2 Eye of Cthulhu over the beacon arena, daylight, spawn line readable"
+      "note": "The closer of two camera positions keeps the Eye, beacon and player large. The bar reads 1,399 of 2,800."
     },
     {
       "path": "docs/screenshots/beacon.png",
       "kind": "capture",
-      "sha256": "b26c3cd79b5b91b86e3fd071ee356fbf8d1bd27093f7b0837a597ef6fc8fdb2f",
+      "sha256": "03a9eb74244b242240516d4c157734e4b4927d1288849469c2fe8942db64d8bc",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -63,15 +61,30 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Beacon beside the player on clear ground, daylight"
+      "note": "The beacon stands clear below the platform in daylight."
+    },
+    {
+      "path": "docs/screenshots/client-config.png",
+      "kind": "capture",
+      "sha256": "aaccaaf8ab888ee1344c3c4542c453449cbc523997648cc141fe2f6de681b707",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "The chat line setting is enabled and fully visible."
     },
     {
       "path": "docs/screenshots/config.png",
       "kind": "capture",
-      "sha256": "06ddfcc8f01e875080a96fc051722e347add6051d9b729fa82389917c30db626",
+      "sha256": "fb4051723734f934b0beb6e731e4efcc79b62d46ec636aefbf455ff0ef6a8ee7",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -80,15 +93,30 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Three settings with labels and values readable"
+      "note": "The respawn and cleanup switches and two-second delay are visible."
+    },
+    {
+      "path": "docs/screenshots/custom-health.png",
+      "kind": "capture",
+      "sha256": "b3cb9da1a38921685b0fd9f30490245ef8cd43f95de45c1ef050958ed332b1a1",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "The chat reports 37% and the King Slime bar shows 740 of 2,000."
     },
     {
       "path": "docs/screenshots/menu.png",
       "kind": "capture",
-      "sha256": "feed202beffe2cb7dde7c6aeed4d675342b178fed9b01d8db8c69958bce9053b",
+      "sha256": "3d586669dda5e50eb318069eaa912c5e227a7a48484b29da40bac23d396ae6e0",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -97,15 +125,14 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Menu with Eye of Cthulhu and Phase 2 selected, all text readable"
+      "note": "The selection panel shows a single attempt and no clears alongside phase controls."
     },
     {
       "path": "docs/screenshots/search.png",
       "kind": "capture",
-      "sha256": "925a41b9dd6f43a7a744364095557e6517acf32757c66a1680b75f225162de48",
+      "sha256": "1c13da3c563609f20300cdbdad67cda7ad3016860846b384908ac0e8e897ce7c",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -114,10 +141,9 @@
         "LOOK-5": "pass",
         "LOOK-6": "pass",
         "LOOK-7": "pass",
-        "LOOK-8": "pass",
-        "LOOK-9": "pass"
+        "LOOK-8": "pass"
       },
-      "note": "Search for skel lists Skeletron once and Skeletron Prime"
+      "note": "Skeletron appears once above Skeletron Prime."
     },
     {
       "path": "media/icon-400.png",
@@ -126,7 +152,7 @@
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "Unchanged beacon icon, clear at size"
+      "note": "The beacon has a distinct silhouette, clean margin and contrasting red rim."
     }
   ]
 }
